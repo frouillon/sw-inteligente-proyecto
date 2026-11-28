@@ -1,0 +1,104 @@
+{
+  "trained_at": "2026-11-28T19:44:36.444232+00:00",
+  "n_estimators": 100,
+  "test_size": 0.2,
+  "districts": [
+    "BARRANCO",
+    "BREÑA",
+    "CERCADO DE LIMA",
+    "CHORRILLOS",
+    "COMAS",
+    "INDEPENDENCIA",
+    "JESÚS MARÍA",
+    "LA MOLINA",
+    "LINCE",
+    "LOS OLIVOS",
+    "MAGDALENA DEL MAR",
+    "MIRAFLORES",
+    "PUEBLO LIBRE",
+    "RÍMAC",
+    "SAN BORJA",
+    "SAN ISIDRO",
+    "SAN MARTÍN DE PORRES",
+    "SAN MIGUEL",
+    "SANTIAGO DE SURCO",
+    "SURQUILLO"
+  ],
+  "property_types": [
+    "CASA",
+    "DEPARTAMENTO",
+    "DUPLEX"
+  ],
+  "dataset_stats": {
+    "rows_raw": 800,
+    "rows_clean": 800,
+    "n_districts": 20,
+    "n_property_types": 3,
+    "median_price_usd": 176989.5
+  },
+  "training_report": {
+    "r2": 0.8095588055833185,
+    "mae_usd": 41909.01,
+    "rmse_usd": 81596.66,
+    "mape_pct": 18.5964,
+    "training_time_sec": 0.1194,
+    "feature_importance": [
+      {
+        "name": "Área (m²)",
+        "importance": 0.5866390240481746
+      },
+      {
+        "name": "Distrito",
+        "importance": 0.20560805715999447
+      },
+      {
+        "name": "Cocheras",
+        "importance": 0.1461687581922303
+      },
+      {
+        "name": "Antigüedad",
+        "importance": 0.0314035614050037
+      },
+      {
+        "name": "Dormitorios",
+        "importance": 0.015528145552750203
+      },
+      {
+        "name": "Baños",
+        "importance": 0.009573825532263644
+      },
+      {
+        "name": "Tipo de inmueble",
+        "importance": 0.005078628109583082
+      }
+    ],
+    "n_estimators": 100,
+    "test_size": 0.2,
+    "rows_train": 640,
+    "rows_test": 160
+  },
+  "district_median_price_m2": {
+    "BARRANCO": 2318.88,
+    "BREÑA": 1175.55,
+    "CERCADO DE LIMA": 1043.02,
+    "CHORRILLOS": 1261.22,
+    "COMAS": 636.55,
+    "INDEPENDENCIA": 643.99,
+    "JESÚS MARÍA": 1619.26,
+    "LA MOLINA": 1757.03,
+    "LINCE": 1514.61,
+    "LOS OLIVOS": 846.56,
+    "MAGDALENA DEL MAR": 1756.53,
+    "MIRAFLORES": 2791.22,
+    "PUEBLO LIBRE": 1484.92,
+    "RÍMAC": 853.14,
+    "SAN BORJA": 2047.45,
+    "SAN ISIDRO": 3014.22,
+    "SAN MARTÍN DE PORRES": 741.95,
+    "SAN MIGUEL": 1368.17,
+    "SANTIAGO DE SURCO": 2060.56,
+    "SURQUILLO": 1579.59
+  },
+  "global_median_price_m2": 1460.5,
+  "mae_usd": 41909.01
+}

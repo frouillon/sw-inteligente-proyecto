@@ -1,0 +1,120 @@
+export type FeatureImportance = {
+  name: string;
+  importance: number;
+};
+
+export type TrainingReport = {
+  r2: number;
+  mae_usd: number;
+  rmse_usd: number;
+  mape_pct: number;
+  training_time_sec: number;
+  feature_importance: FeatureImportance[];
+  n_estimators: number;
+  test_size: number;
+  rows_train: number;
+  rows_test: number;
+};
+
+export type DatasetStats = {
+  rows_raw: number;
+  rows_clean: number;
+  n_districts: number;
+  n_property_types: number;
+  median_price_usd: number;
+};
+
+export type StatusResponse = {
+  is_trained: boolean;
+  trained_at: string | null;
+  districts: string[];
+  property_types: string[];
+  dataset_stats: DatasetStats;
+  training_report: TrainingReport | null;
+};
+
+export type PredictInput = {
+  district: string;
+  property_type: string;
+  area_m2: number;
+  bedrooms: number;
+  bathrooms: number;
+  parking: number;
+  age_years: number;
+};
+
+export type PredictResponse = {
+  prediction_usd: number;
+  prediction_pen: number;
+  price_per_m2_usd: number;
+  district_median_price_m2: number;
+  delta_vs_district_pct: number;
+  price_range_usd: {
+    min: number;
+    max: number;
+  };
+};
+
+export type TrainInput = {
+  n_estimators: number;
+  test_size: number;
+};
+
+async function errorMessage(response: Response): Promise<string> {
+  try {
+    const data = (await response.json()) as { detail?: unknown };
+    if (typeof data.detail === "string") {
+      return data.detail;
+    }
+    if (Array.isArray(data.detail)) {
+      const parts = data.detail
+        .map((item) => {
+          if (typeof item === "string") {
+            return item;
+          }
+          if (item && typeof item === "object" && "msg" in item) {
+            const message = (item as { msg?: unknown }).msg;
+            return typeof message === "string" ? message : "";
+          }
+          return "";
+        })
+        .filter(Boolean);
+      if (parts.length > 0) {
+        return parts.join(" ");
+      }
+    }
+  } catch {
+    return `La solicitud falló (${response.status}).`;
+  }
+  return `La solicitud falló (${response.status}).`;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
+  if (!response.ok) {
+    throw new Error(await errorMessage(response));
+  }
+  return (await response.json()) as T;
+}
+
+export function getStatus(signal?: AbortSignal): Promise<StatusResponse> {
+  return request<StatusResponse>("/api/modules/lima-housing/status", { signal });
+}
+
+export function trainModel(body: TrainInput, signal?: AbortSignal): Promise<StatusResponse> {
+  return request<StatusResponse>("/api/modules/lima-housing/train", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
+
+export function predictPrice(body: PredictInput, signal?: AbortSignal): Promise<PredictResponse> {
+  return request<PredictResponse>("/api/modules/lima-housing/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
