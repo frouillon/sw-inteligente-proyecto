@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Box, Building2 } from "lucide-react";
+import { Box, Building2, MapPinned } from "lucide-react";
+import DistrictClusters from "../modules/district-clusters";
 import LimaHousing from "../modules/lima-housing";
 import SlotPlaceholder from "../modules/slot-placeholder";
 
@@ -49,5 +50,12 @@ export const modules: LabModule[] = [
         ownerHint="el integrante 3"
       />
     ),
+  },
+  {
+    id: "district-clusters",
+    label: "04 · Clústeres de Distritos",
+    badge: "READY",
+    icon: MapPinned,
+    Component: () => <DistrictClusters />,
   },
 ];

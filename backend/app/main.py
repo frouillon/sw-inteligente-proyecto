@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.modules.district_clusters.router import router as district_clusters_router
 from app.modules.lima_housing.router import router as lima_housing_router
 from app.modules.lima_housing.service import housing_service
 from app.modules.template_module.router import router as template_router
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 
 app.include_router(lima_housing_router, prefix="/api/modules/lima-housing")
+app.include_router(district_clusters_router, prefix="/api/modules/district-clusters")
 app.include_router(template_router, prefix="/api/modules/template")
 
 

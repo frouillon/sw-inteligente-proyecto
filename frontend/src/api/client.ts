@@ -118,3 +118,146 @@ export function predictPrice(body: PredictInput, signal?: AbortSignal): Promise<
     signal,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Módulo 04 · Clústeres de Distritos
+// ---------------------------------------------------------------------------
+
+export type ClusterVariable = {
+  key: string;
+  label: string;
+  categoria: string;
+  help: string;
+};
+
+export type ClusterInfo = {
+  id: number;
+  nombre: string;
+  nombre_ui: string;
+  prioridad: string;
+  color: string;
+  indice: number;
+  descripcion: string;
+  carencias_principales: string[];
+  distritos: number;
+  pct_distritos: number;
+  viviendas: number;
+  pct_viviendas: number;
+  perfil: Record<string, number>;
+};
+
+export type ClusterStatus = {
+  module: string;
+  dataset: {
+    rows: number;
+    ubigeos: number;
+    departamentos: number;
+    provincias: number;
+    viviendas: number;
+    source: string;
+  };
+  model: {
+    algoritmo: string;
+    version: string;
+    n_clusters: number;
+    variables: number;
+    p95: number;
+    metricas: Record<string, unknown>;
+  };
+  variables: ClusterVariable[];
+  clusters: ClusterInfo[];
+  promedio_nacional: Record<string, number>;
+};
+
+export type DistrictRow = {
+  ubigeo: string;
+  departamento: string;
+  provincia: string;
+  distrito: string;
+  cluster: number;
+  nombre_cluster_ui: string;
+  prioridad: string;
+  indice: number;
+  sin_agua_red: number;
+  agua_irregular: number;
+  sin_alcantarillado: number;
+  sin_alumbrado: number;
+  cocina_contaminante: number;
+  sin_internet: number;
+  sin_celular: number;
+  piso_tierra: number;
+  paredes_no_nobles: number;
+  techo_precario: number;
+};
+
+export type ClusterGeoJson = {
+  type: "FeatureCollection";
+  features: Array<{
+    type: "Feature";
+    properties: { ubigeo: string };
+    geometry: { type: string; coordinates: unknown };
+  }>;
+};
+
+export type ClusterPredictInput = {
+  sin_agua_red: number;
+  agua_irregular: number;
+  sin_alcantarillado: number;
+  sin_alumbrado: number;
+  cocina_contaminante: number;
+  sin_internet: number;
+  sin_celular: number;
+  piso_tierra: number;
+  paredes_no_nobles: number;
+  techo_precario: number;
+};
+
+export type ClusterComparisonRow = {
+  variable: string;
+  etiqueta: string;
+  distrito: number;
+  cluster: number;
+  nacional: number;
+  brecha_cluster: number;
+};
+
+export type ClusterPredictResponse = {
+  cluster: number;
+  nombre_cluster: string;
+  nombre_cluster_ui: string;
+  prioridad: string;
+  color: string;
+  indice: number;
+  descripcion: string;
+  top_deficits: string[];
+  distancia: number;
+  percentil: number;
+  atipico: boolean;
+  p95: number;
+  comparacion: ClusterComparisonRow[];
+  lectura: string;
+};
+
+export function getClusterStatus(signal?: AbortSignal): Promise<ClusterStatus> {
+  return request<ClusterStatus>("/api/modules/district-clusters/status", { signal });
+}
+
+export function getDistricts(signal?: AbortSignal): Promise<DistrictRow[]> {
+  return request<DistrictRow[]>("/api/modules/district-clusters/districts", { signal });
+}
+
+export function getClusterGeoJson(signal?: AbortSignal): Promise<ClusterGeoJson> {
+  return request<ClusterGeoJson>("/api/modules/district-clusters/geojson", { signal });
+}
+
+export function predictCluster(
+  body: ClusterPredictInput,
+  signal?: AbortSignal,
+): Promise<ClusterPredictResponse> {
+  return request<ClusterPredictResponse>("/api/modules/district-clusters/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
