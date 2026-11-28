@@ -1,0 +1,316 @@
+{
+  "modulo": "modulo_cluster",
+  "version_modelo": "1.0",
+  "algoritmo": {
+    "tipo": "KMeans",
+    "k": 3,
+    "inicializacion": "k-means++",
+    "n_init": 20,
+    "random_state": 42
+  },
+  "variables": [
+    {
+      "nombre": "sin_agua_red",
+      "etiqueta": "Sin agua por red",
+      "categoria": "Agua",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Viviendas sin agua por red publica domiciliaria",
+      "fuente": "c0201",
+      "formula": "100 - % con agua por red publica domiciliaria"
+    },
+    {
+      "nombre": "agua_irregular",
+      "etiqueta": "Agua no diaria",
+      "categoria": "Agua",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Hogares con red que no reciben agua todos los dias, sobre el total de hogares",
+      "fuente": "c0202 + c0401",
+      "formula": "100 * (hogares con red que reciben agua algunos dias) / total de hogares"
+    },
+    {
+      "nombre": "sin_alcantarillado",
+      "etiqueta": "Sin alcantarillado",
+      "categoria": "Saneamiento",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Viviendas sin alcantarillado por red publica",
+      "fuente": "c0203",
+      "formula": "100 - % con alcantarillado por red publica"
+    },
+    {
+      "nombre": "sin_alumbrado",
+      "etiqueta": "Sin alumbrado",
+      "categoria": "Energia",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Viviendas sin alumbrado electrico",
+      "fuente": "c0204",
+      "formula": "% sin alumbrado electrico"
+    },
+    {
+      "nombre": "cocina_contaminante",
+      "etiqueta": "Cocina contaminante",
+      "categoria": "Cocina",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Hogares que cocinan con combustibles contaminantes",
+      "fuente": "c0301",
+      "formula": "% con combustibles contaminantes (lena, carbon, bosta, etc.)"
+    },
+    {
+      "nombre": "sin_internet",
+      "etiqueta": "Sin internet",
+      "categoria": "Conectividad",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Hogares sin internet",
+      "fuente": "c0401",
+      "formula": "% sin internet"
+    },
+    {
+      "nombre": "sin_celular",
+      "etiqueta": "Sin celular",
+      "categoria": "Conectividad",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Hogares sin telefono celular",
+      "fuente": "c0402",
+      "formula": "% sin celular"
+    },
+    {
+      "nombre": "piso_tierra",
+      "etiqueta": "Piso de tierra",
+      "categoria": "Vivienda",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Viviendas con piso de tierra",
+      "fuente": "c0104",
+      "formula": "% con piso de tierra"
+    },
+    {
+      "nombre": "paredes_no_nobles",
+      "etiqueta": "Paredes no nobles",
+      "categoria": "Vivienda",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Viviendas con paredes no nobles",
+      "fuente": "c0103",
+      "formula": "100 - % con material noble (incluye adobe, material precario, madera y no especificado)"
+    },
+    {
+      "nombre": "techo_precario",
+      "etiqueta": "Techo precario",
+      "categoria": "Vivienda",
+      "unidad": "%",
+      "rango": [
+        0,
+        100
+      ],
+      "descripcion": "Viviendas con techo de material precario",
+      "fuente": "c0105",
+      "formula": "% con material precario (cana, estera, paja, triplay, etc.; no incluye calamina)"
+    }
+  ],
+  "preprocesamiento": {
+    "tipo": "StandardScaler",
+    "recorte": [
+      0,
+      100
+    ],
+    "media": [
+      30.959082522266414,
+      10.774192740564583,
+      58.61664181678541,
+      23.28205765300163,
+      53.98634787605918,
+      93.17519462179001,
+      31.29885720593422,
+      65.27924842829803,
+      80.11719231989319,
+      11.094237886736593
+    ],
+    "desviacion": [
+      25.02915588104563,
+      13.321115456627057,
+      26.60549539679173,
+      16.34400302745571,
+      28.32198097558399,
+      12.375438802562314,
+      16.693932900553044,
+      28.626567395845345,
+      25.208966469700037,
+      16.081928564784224
+    ]
+  },
+  "centroides_estandarizados": [
+    [
+      -0.47833228830132735,
+      0.36851576068320274,
+      -1.0382499088965174,
+      -0.7805094458688625,
+      -1.3924059628586087,
+      -1.2675395234498195,
+      -1.0985118207019817,
+      -1.361998179269359,
+      -1.5051441095728926,
+      0.10205776826325749
+    ],
+    [
+      -0.31042507059270796,
+      -0.028134842675522995,
+      0.1001741060170632,
+      -0.12660564906277516,
+      0.3623511030210236,
+      0.3872809032167802,
+      0.10664661406425872,
+      0.48111342976642996,
+      0.4568825337341266,
+      -0.39231493984905175
+    ],
+    [
+      1.4876144848849568,
+      -0.37967512302007334,
+      1.0097417699124203,
+      1.338023466585761,
+      0.7004065514135783,
+      0.4729429637591,
+      1.0664616916829497,
+      0.32189255153694246,
+      0.5701867359440133,
+      0.9974004471088752
+    ]
+  ],
+  "clusters": {
+    "0": {
+      "nombre": "C0 - Agua + Vivienda (Baja)",
+      "prioridad": "Baja",
+      "descripcion": "Distritos con mejor cobertura relativa de servicios y vivienda; concentran la mayor parte de las viviendas. Persisten brechas de continuidad del agua e internet. Prioridad baja, orientada al cierre de brechas especificas.",
+      "indice_deficit": -0.8452,
+      "distritos_dataset": 456,
+      "distritos_perfil": 386,
+      "carencias_principales": [
+        "Agua no diaria",
+        "Techo precario",
+        "Sin agua por red"
+      ]
+    },
+    "1": {
+      "nombre": "C1 - Vivienda + Conectividad (Media)",
+      "prioridad": "Media",
+      "descripcion": "Distritos con vivienda y conectividad deficitarias: piso de tierra, paredes no nobles y ausencia de internet; el acceso a agua y alcantarillado es intermedio. Prioridad media para mejoramiento de vivienda y conectividad.",
+      "indice_deficit": 0.1037,
+      "distritos_dataset": 1059,
+      "distritos_perfil": 886,
+      "carencias_principales": [
+        "Piso de tierra",
+        "Paredes no nobles",
+        "Sin internet"
+      ]
+    },
+    "2": {
+      "nombre": "C2 - Agua + Energia (Alta)",
+      "prioridad": "Alta",
+      "descripcion": "Distritos con las mayores carencias en agua por red, alcantarillado, alumbrado y cocina; predominan los combustibles contaminantes y los materiales precarios. Prioridad alta para infraestructura basica.",
+      "indice_deficit": 0.7585,
+      "distritos_dataset": 359,
+      "distritos_perfil": 309,
+      "carencias_principales": [
+        "Sin agua por red",
+        "Sin alumbrado",
+        "Sin celular"
+      ]
+    }
+  },
+  "regla_clasificacion": {
+    "distancia": "euclidiana en el espacio estandarizado",
+    "asignacion": "centroide mas cercano (argmin)",
+    "pasos": [
+      "recortar cada valor al rango 0-100",
+      "z = (x - media) / desviacion",
+      "calcular la distancia euclidiana de z a cada centroide",
+      "asignar el cluster del centroide con menor distancia"
+    ],
+    "distancia_p95_entrenamiento": 4.050656,
+    "percentiles_distancia_entrenamiento": {
+      "50": 1.874494,
+      "75": 2.359381,
+      "90": 3.149392,
+      "95": 4.050656,
+      "99": 5.525072
+    },
+    "atipico_si": "distancia > distancia_p95_entrenamiento",
+    "nota_percentil": "El percentil se calcula contra las 1581 distancias del conjunto de ajuste (train + validacion). En el dataset la columna percentil_distancia esta en escala 0-1; en el formulario se recomienda 0-100."
+  },
+  "metricas": {
+    "prueba": {
+      "Silhouette": 0.315,
+      "Davies-Bouldin": 1.2023,
+      "Calinski-Harabasz": 158.4765
+    },
+    "cv_k3": {
+      "silhouette": 0.2929,
+      "davies_bouldin": 1.2438,
+      "calinski": 126.6534,
+      "ari": 0.901
+    }
+  },
+  "ejemplo": {
+    "entrada": {
+      "sin_agua_red": 35.0,
+      "agua_irregular": 12.0,
+      "sin_alcantarillado": 60.0,
+      "sin_alumbrado": 25.0,
+      "cocina_contaminante": 70.0,
+      "sin_internet": 95.0,
+      "sin_celular": 40.0,
+      "piso_tierra": 70.0,
+      "paredes_no_nobles": 85.0,
+      "techo_precario": 15.0
+    },
+    "salida": {
+      "cluster": 1,
+      "nombre_cluster": "C1 - Vivienda + Conectividad (Media)",
+      "prioridad": "Media",
+      "distancia": 1.066,
+      "percentil_distancia": 5.9,
+      "atipico": false
+    }
+  },
+  "entrenamiento": {
+    "semilla": 42,
+    "python": "3.12.10",
+    "scikit_learn": "1.8.0",
+    "registros": 1874,
+    "usados_modelo": 1861,
+    "conjunto_ajuste": 1581
+  }
+}
