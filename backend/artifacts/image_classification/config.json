@@ -1,0 +1,14 @@
+{
+  "img_size": 224,
+  "entrada": "imagen RGB con valores 0-255 (float32), redimensionada con tf.image.resize (bilineal) a img_size x img_size",
+  "preprocesamiento": "normalización y aumento de datos van DENTRO del modelo; no normalizar fuera",
+  "clases_en_orden": "class_names.json",
+  "metrica_principal": "macro_f1",
+  "desbalanceado": true,
+  "mejor_modelo_global": "CNN transfer learning MobileNetV2",
+  "mejor_red_neuronal": "CNN transfer learning MobileNetV2",
+  "mejor_clasico": "Regresión logística | embeddings",
+  "origen_particiones": "particiones originales del dataset (training_set / validation_set / testing_set)",
+  "mejor_clasico_features": "embeddings",
+  "nota_clasico": "requiere extractor_mobilenetv2.keras para obtener los vectores antes del pipeline .joblib"
+}
