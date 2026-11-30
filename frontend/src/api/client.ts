@@ -261,3 +261,55 @@ export function predictCluster(
     signal,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Módulo 03 · Clasificación de billetes
+// ---------------------------------------------------------------------------
+
+export type BanknoteMetrics = {
+  accuracy: number;
+  macro_f1: number;
+  confusion_matrix: number[][];
+  classes: string[];
+  num_test_images: number;
+};
+
+export type BanknoteStatus = {
+  model_loaded: boolean;
+  classes: string[];
+  metrics: BanknoteMetrics | null;
+  confidence_threshold: number;
+};
+
+export type BanknoteLabel = {
+  denomination: number;
+  side: string;
+  series: string;
+};
+
+export type BanknoteProbability = BanknoteLabel & {
+  class_name: string;
+  probability: number;
+};
+
+export type BanknotePrediction = BanknoteLabel & {
+  predicted_class: string;
+  confidence: number;
+  top5: BanknoteProbability[];
+  low_confidence: boolean;
+};
+
+export function getBanknoteStatus(signal?: AbortSignal): Promise<BanknoteStatus> {
+  return request<BanknoteStatus>("/api/modules/image-classification/status", { signal });
+}
+
+export function classifyBanknote(file: File, signal?: AbortSignal): Promise<BanknotePrediction> {
+  // Sin Content-Type: el navegador añade el boundary de multipart/form-data.
+  const body = new FormData();
+  body.append("file", file);
+  return request<BanknotePrediction>("/api/modules/image-classification/predict", {
+    method: "POST",
+    body,
+    signal,
+  });
+}

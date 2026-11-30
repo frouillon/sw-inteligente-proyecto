@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Box, Building2, MapPinned } from "lucide-react";
+import { Banknote, Box, Building2, MapPinned } from "lucide-react";
 import DistrictClusters from "../modules/district-clusters";
+import ImageClassification from "../modules/image-classification";
 import LimaHousing from "../modules/lima-housing";
 import SlotPlaceholder from "../modules/slot-placeholder";
 
@@ -40,16 +41,11 @@ export const modules: LabModule[] = [
     ),
   },
   {
-    id: "slot-3",
-    label: "03 · Módulo Integrante 3",
-    badge: "SLOT",
-    icon: Box,
-    Component: () => (
-      <SlotPlaceholder
-        title="03 · Módulo Integrante 3"
-        ownerHint="el integrante 3"
-      />
-    ),
+    id: "image-classification",
+    label: "03 · Clasificación de billetes",
+    badge: "READY",
+    icon: Banknote,
+    Component: () => <ImageClassification />,
   },
   {
     id: "district-clusters",
