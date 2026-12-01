@@ -467,6 +467,12 @@ export default function LimaHousing() {
                     <p className="lh-kpi-value">{report.training_time_sec.toFixed(2)}</p>
                   </article>
                 </div>
+                <p className="lh-caption">
+                  {stats.data_origin === "fallback"
+                    ? "Datos: muestra sintética calibrada con precios de referencia por m² de cada distrito " +
+                      "(no hay un CSV real en backend/data/lima_housing/). Las métricas no miden el mercado real."
+                    : `Datos: ${stats.data_origin.replace(/^csv:/, "")}`}
+                </p>
                 <div className="lh-imp">
                   <h3>Importancia de variables</h3>
                   {report.feature_importance.map((item) => (

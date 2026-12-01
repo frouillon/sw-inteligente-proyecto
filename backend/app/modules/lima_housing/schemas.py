@@ -14,6 +14,8 @@ class DatasetStats(BaseModel):
     n_districts: int
     n_property_types: int
     median_price_usd: float
+    # "fallback" = muestra sintética; "csv:<archivo>" = datos reales de data/lima_housing/
+    data_origin: str = "fallback"
 
 
 class TrainingReport(BaseModel):

@@ -1,10 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Banknote, Box, Building2, FileText, MapPinned } from "lucide-react";
+import { Banknote, Building2, FileText, Gavel, MapPinned } from "lucide-react";
 import DistrictClusters from "../modules/district-clusters";
 import ImageClassification from "../modules/image-classification";
 import LimaHousing from "../modules/lima-housing";
-import SlotPlaceholder from "../modules/slot-placeholder";
+import TenderPortfolio from "../modules/tender-portfolio";
 import TextSummarization from "../modules/text-summarization";
 
 export type ModuleBadge = "READY" | "SLOT";
@@ -30,16 +30,11 @@ export const modules: LabModule[] = [
     Component: () => <LimaHousing />,
   },
   {
-    id: "slot-2",
-    label: "02 · Módulo Integrante 2",
-    badge: "SLOT",
-    icon: Box,
-    Component: () => (
-      <SlotPlaceholder
-        title="02 · Módulo Integrante 2"
-        ownerHint="el integrante 2"
-      />
-    ),
+    id: "tender-portfolio",
+    label: "02 · Portafolio de concursos OECE",
+    badge: "READY",
+    icon: Gavel,
+    Component: () => <TenderPortfolio />,
   },
   {
     id: "image-classification",
