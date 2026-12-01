@@ -1,73 +1,42 @@
-# ML-LAB // UNMSM — Laboratorio modular de software inteligente
+# ML-LAB // UNMSM
 
-Aplicación web que reúne cinco módulos de inteligencia artificial en una sola interfaz:
+**Laboratorio modular de software inteligente.** Es una aplicación web que reúne, en una sola
+interfaz, cinco modelos de inteligencia artificial aplicados a problemas reales del Perú.
 
-| # | Módulo | Técnica | Problema que resuelve |
-|---|--------|---------|------------------------|
-| 01 | Tasación Lima | Random Forest (regresión) | Estimar el precio de venta de un inmueble en Lima Metropolitana |
-| 02 | Portafolio de concursos OECE | Lógica difusa (Mamdani) + algoritmo genético | Elegir a qué licitaciones públicas del Estado peruano postular |
-| 03 | Clasificación de billetes | CNN, transfer learning MobileNetV2 | Reconocer denominación, lado y serie de un billete peruano desde una foto |
-| 04 | Clústeres de distritos | KMeans (k = 3) | Segmentar los distritos del Perú por carencias de vivienda y servicios |
-| 05 | Resumen abstractivo | Transformer mT5 (XLSum) | Resumir textos en español |
+Proyecto final del curso **Software Inteligente** de la Universidad Nacional Mayor de San Marcos.
 
-Documentación completa:
-
-- [Manual de instalación](#manual-de-instalación) (este archivo)
-- [Manual de usuario](docs/MANUAL_USUARIO.md)
-- [Informe técnico](docs/INFORME_TECNICO.md)
+![Vista de la aplicación](docs/img/01_tasacion.jpg)
 
 ---
 
-## Manual de instalación
+## ¿Qué hace?
 
-### 1. Requisitos
+| # | Módulo | ¿Qué problema resuelve? | Técnica de IA |
+|---|--------|-------------------------|---------------|
+| 01 | **Tasación Lima** | Estima el precio de venta de un departamento, casa o dúplex en 20 distritos de Lima | Random Forest (regresión) |
+| 02 | **Portafolio de concursos OECE** | Recomienda a una empresa a qué licitaciones del Estado postular sin pasarse de su capacidad | Lógica difusa + algoritmo genético |
+| 03 | **Clasificación de billetes** | Reconoce la denominación, el lado y la serie de un billete peruano a partir de una foto | Red convolucional (MobileNetV2) |
+| 04 | **Clústeres de distritos** | Agrupa los 1 874 distritos del Perú según sus carencias de vivienda y servicios, en un mapa | KMeans (k = 3) |
+| 05 | **Resumen abstractivo** | Resume textos largos en español con sus propias palabras | Transformer mT5 (XLSum) |
 
-| Requisito | Versión | Notas |
-|-----------|---------|-------|
-| Python | **3.12** (64 bits) | `numpy 2.5` y `pandas 3.1` no se instalan en Python 3.11 |
-| Node.js | 20 o superior (probado con 24) | incluye `npm` |
-| Git | cualquiera | para clonar el repositorio |
-| Disco | ~6 GB libres | TensorFlow, PyTorch y el modelo mT5 (~2.3 GB) |
-| RAM | 8 GB recomendados | el módulo 05 carga un modelo de ~580 M parámetros |
-| Internet | solo la primera vez | descarga de dependencias, del modelo mT5 y de recursos NLTK |
+---
 
-Sistemas probados: Windows 11. En Linux y macOS los pasos son iguales cambiando la activación del
-entorno virtual (`source .venv/bin/activate`).
+## Inicio rápido
 
-### 2. Obtener el código
+Necesitas **Python 3.12** y **Node.js 20 o superior**. Usa **dos terminales**, una para el
+backend y otra para el frontend, y déjalas abiertas a la vez.
 
-```powershell
-git clone https://github.com/frouillon/sw-inteligente-proyecto.git
-cd sw-inteligente-proyecto
-```
-
-### 3. Backend (API FastAPI, puerto 8000)
+**Terminal 1: backend (API en el puerto 8000)**
 
 ```powershell
 cd backend
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-> Si PowerShell bloquea `Activate.ps1`, ejecuta una vez
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` o usa `.venv\Scripts\activate.bat` desde `cmd`.
-
-La instalación tarda varios minutos (TensorFlow ≈ 300 MB, PyTorch ≈ 200 MB).
-
-Iniciar la API (desde `backend/`, con el entorno activado):
-
-```powershell
 uvicorn app.main:app --port 8000
 ```
 
-Comprobación: abre <http://127.0.0.1:8000/api/health> → `{"status":"ok"}`.
-La documentación interactiva de todos los endpoints está en <http://127.0.0.1:8000/docs>.
-
-### 4. Frontend (React + Vite, puerto 5173)
-
-En otra terminal:
+**Terminal 2: frontend (interfaz en el puerto 5173)**
 
 ```powershell
 cd frontend
@@ -75,74 +44,167 @@ npm install
 npm run dev
 ```
 
-Abre <http://localhost:5173>. Vite redirige las llamadas `/api/*` al backend del puerto 8000, por
-lo que **las dos terminales deben estar abiertas** a la vez.
+Abre **<http://localhost:5173>** y elige un módulo en la barra lateral.
 
-Para generar la versión de producción: `npm run build` (queda en `frontend/dist/`).
+> La primera instalación tarda varios minutos porque descarga TensorFlow y PyTorch. El
+> **primer** resumen del módulo 05 descarga además el modelo mT5 (~2.3 GB), así que necesita
+> internet. Los pasos completos y la solución de problemas están en el
+> [manual de instalación](docs/MANUAL_INSTALACION.md).
 
-### 5. Qué carga cada módulo al arrancar
+---
 
-| Módulo | Artefactos incluidos en el repositorio | Descargas en el primer uso |
-|--------|----------------------------------------|----------------------------|
-| 01 | `backend/artifacts/lima_housing/model.joblib` | — |
-| 02 | `backend/data/tender_portfolio/muestra_respaldo.parquet` (12 825 procesos OECE) | — |
-| 03 | `backend/artifacts/image_classification/*.keras` | — |
-| 04 | `backend/data/district_clusters/*` (dataset, parámetros, GeoJSON) | — |
-| 05 | — | modelo `csebuetnlp/mT5_multilingual_XLSum` (~2.3 GB) y `punkt` de NLTK |
+## Documentación
 
-El primer resumen del módulo 05 tarda varios minutos porque descarga el modelo a la caché de
-Hugging Face (`%USERPROFILE%\.cache\huggingface`). Para descargarlo antes:
+| Documento | Para qué sirve | Markdown | Word / PDF |
+|-----------|----------------|----------|------------|
+| **Manual de instalación** | Requisitos, instalación paso a paso y problemas frecuentes | [ver](docs/MANUAL_INSTALACION.md) | [docx](docs/entregables/Manual_de_Instalacion.docx) · [pdf](docs/entregables/Manual_de_Instalacion.pdf) |
+| **Manual de usuario** | Cómo usar cada módulo e interpretar sus resultados, con capturas | [ver](docs/MANUAL_USUARIO.md) | [docx](docs/entregables/Manual_de_Usuario.docx) · [pdf](docs/entregables/Manual_de_Usuario.pdf) |
+| **Informe técnico** | Funcionalidades, arquitectura, población objetivo, ventajas y limitaciones | [ver](docs/INFORME_TECNICO.md) | [docx](docs/entregables/Informe_Tecnico.docx) · [pdf](docs/entregables/Informe_Tecnico.pdf) |
 
-```powershell
-python -c "from transformers import AutoModelForSeq2SeqLM, AutoTokenizer; n='csebuetnlp/mT5_multilingual_XLSum'; AutoTokenizer.from_pretrained(n, use_fast=False); AutoModelForSeq2SeqLM.from_pretrained(n)"
+Con el backend encendido, la documentación interactiva de la API está en
+<http://127.0.0.1:8000/docs>.
+
+---
+
+## ¿Cómo funciona por dentro?
+
+```
+ Navegador (React + Vite, :5173)
+   │  barra lateral → registro de módulos → vista del módulo activo
+   │
+   │  HTTP/JSON  /api/modules/<id>/...   (Vite lo redirige al puerto 8000)
+   ▼
+ API FastAPI (:8000) ── app/main.py registra un router por módulo
+   │
+   ├─ 01 lima_housing          → Random Forest        (scikit-learn)
+   ├─ 02 tender_portfolio      → difuso + AG          (numpy)
+   ├─ 03 image_classification  → MobileNetV2          (TensorFlow)
+   ├─ 04 district_clusters     → KMeans               (scikit-learn)
+   └─ 05 text_summarization    → mT5 XLSum            (PyTorch / Hugging Face)
 ```
 
-### 6. Scripts opcionales (desde `backend/`)
+Todos los módulos siguen el mismo esquema. Si entiendes uno, entiendes los cinco:
 
-| Script | Para qué sirve |
-|--------|----------------|
-| `python scripts/preparar_datos_oece.py` | Descarga el corte anual completo del OECE (~140 MB) para el módulo 02 |
-| `python scripts/entrenar_billetes.py --dataset-dir RUTA` | Reentrena el modelo del módulo 03 con el dataset [Peruvian Banknotes](https://data.mendeley.com/datasets/22jmt8xhpn/1) |
-| `python scripts/export_image_metrics.py --dataset-dir RUTA` | Recalcula las métricas de prueba del módulo 03 |
-| `python scripts/entrenar_clusters.py` | Reentrena el KMeans del módulo 04 y lo compara con el publicado |
+| Capa | Archivo | Qué hace |
+|------|---------|----------|
+| Frontend | `frontend/src/modules/<id>/index.tsx` | La pantalla del módulo |
+| Frontend | `frontend/src/api/client.ts` | Las funciones que llaman a la API, con sus tipos |
+| Backend | `backend/app/modules/<modulo>/router.py` | Los endpoints HTTP |
+| Backend | `backend/app/modules/<modulo>/schemas.py` | La validación de entradas y salidas |
+| Backend | `backend/app/modules/<modulo>/service.py` | Carga el modelo y hace la predicción |
 
-El módulo 01 se reentrena desde la interfaz (botón **Reentrenar**). Para usar datos reales, copia
-un CSV en `backend/data/lima_housing/` (formato en [su README](backend/data/lima_housing/README.md)).
-
-### 7. Problemas frecuentes
-
-| Síntoma | Causa y solución |
-|---------|------------------|
-| `No matching distribution found for numpy==2.5.5` | Estás en Python 3.11. Crea el entorno con `py -3.12 -m venv .venv`. |
-| La interfaz dice «No se pudo contactar el servidor» | El backend no está corriendo o no está en el puerto 8000. |
-| `Port 5173 is already in use` | Otro Vite está abierto; ciérralo (el puerto es fijo por el proxy). |
-| `[Errno 10048]` al iniciar uvicorn | El puerto 8000 está ocupado; cierra el otro proceso o usa `--port 8001` y cambia `frontend/vite.config.ts`. |
-| El módulo 05 tarda o falla en el primer resumen | Está descargando el modelo; requiere internet y ~2.3 GB libres. |
-| Mensajes `oneDNN` / `GPU support is not available` al iniciar | Avisos informativos de TensorFlow en Windows; no son errores. |
+Los modelos se cargan **una sola vez** al iniciar la API, así que las predicciones son rápidas.
 
 ---
 
 ## Estructura del repositorio
 
 ```
-backend/
-  app/main.py                     API FastAPI: registra los 5 routers
-  app/modules/<modulo>/           router.py (HTTP) · schemas.py (validación) · service.py (modelo)
-  app/modules/tender_portfolio/core/   motor difuso, filtro y algoritmo genético del módulo 02
-  artifacts/                      modelos entrenados (01, 03)
-  data/                           datasets (01, 02, 04)
-  scripts/                        entrenamiento y preparación de datos
-frontend/
-  src/App.tsx                     barra lateral y módulo activo
-  src/registry/modulesRegistry.tsx  lista de módulos
-  src/api/client.ts               cliente tipado de la API
-  src/modules/<modulo>/           vista React de cada módulo
-docs/                             manual de usuario, informe técnico y capturas
+.
+├── backend/
+│   ├── app/
+│   │   ├── main.py                      # crea la API y registra los 5 módulos
+│   │   └── modules/
+│   │       ├── lima_housing/            # 01
+│   │       ├── tender_portfolio/        # 02 (core/ = motor difuso y algoritmo genético)
+│   │       ├── image_classification/    # 03
+│   │       ├── district_clusters/       # 04
+│   │       └── text_summarization/      # 05
+│   ├── artifacts/                       # modelos entrenados (01 y 03)
+│   ├── data/                            # datasets (01, 02 y 04)
+│   ├── scripts/                         # reentrenamiento y descarga de datos
+│   └── requirements.txt
+├── frontend/
+│   └── src/
+│       ├── App.tsx                      # barra lateral + módulo activo
+│       ├── registry/modulesRegistry.tsx # lista de módulos del menú
+│       ├── api/client.ts                # cliente de la API
+│       └── modules/<id>/                # una carpeta por módulo
+└── docs/
+    ├── MANUAL_INSTALACION.md
+    ├── MANUAL_USUARIO.md
+    ├── INFORME_TECNICO.md
+    ├── img/                             # capturas de pantalla
+    └── entregables/                     # versiones .docx y .pdf
 ```
+
+---
+
+## Datos y modelos
+
+| Módulo | Datos | ¿Viene en el repo? |
+|--------|-------|--------------------|
+| 01 | Muestra **sintética** calibrada de 800 inmuebles, porque no hay un dataset abierto de ventas en Lima. Puedes usar un CSV real siguiendo [este formato](backend/data/lima_housing/README.md) | ✅ modelo entrenado |
+| 02 | Datos abiertos del **OECE / SEACE**, en formato OCDS (muestra de 12 825 procesos) | ✅ |
+| 03 | [Peruvian Banknotes](https://data.mendeley.com/datasets/22jmt8xhpn/1), Mendeley Data (9 053 imágenes, 16 clases) | ✅ modelo entrenado (sin las imágenes) |
+| 04 | **Censo INEI 2017**: 10 indicadores de carencia por distrito, más el GeoJSON del mapa | ✅ |
+| 05 | Modelo preentrenado `csebuetnlp/mT5_multilingual_XLSum` | ❌ se descarga en el primer uso |
+
+Para reentrenar o actualizar los modelos (ejecuta los scripts desde `backend/`):
+
+```powershell
+python scripts/entrenar_billetes.py --dataset-dir "RUTA\Peruvian Banknotes"   # módulo 03
+python scripts/entrenar_clusters.py                                          # módulo 04
+python scripts/preparar_datos_oece.py                                        # módulo 02: datos completos
+```
+
+El módulo 01 se reentrena desde la interfaz con el botón **Reentrenar**.
+
+---
+
+## Cómo trabajar en el proyecto
+
+### Flujo con Git
+
+1. Actualiza tu copia: `git checkout main` y luego `git pull`.
+2. Crea una rama para tu cambio: `git checkout -b mi-cambio`.
+3. Haz commit y sube la rama: `git push -u origin mi-cambio`.
+4. Abre un **Pull Request** hacia `main`. No subas cambios directamente a `main`: así evitamos
+   pisarnos el trabajo entre nosotros.
 
 ### Agregar un módulo nuevo
 
-1. Backend: crea `backend/app/modules/<nombre>/` con `router.py`, `schemas.py` y `service.py`, y
-   móntalo en `backend/app/main.py` con el prefijo `/api/modules/<id>`.
-2. Frontend: crea `frontend/src/modules/<id>/index.tsx`, sus funciones en `src/api/client.ts` y
-   una entrada en `src/registry/modulesRegistry.tsx`.
+1. **Backend:** copia la estructura de cualquier carpeta de `backend/app/modules/` (`router.py`,
+   `schemas.py` y `service.py`) y registra el router en `backend/app/main.py` con el prefijo
+   `/api/modules/<id>`.
+2. **Frontend:** crea `frontend/src/modules/<id>/index.tsx`, agrega sus funciones en
+   `src/api/client.ts` y añade una entrada en `src/registry/modulesRegistry.tsx`.
+3. Si usas librerías nuevas, agrégalas a `backend/requirements.txt` con su versión exacta.
+
+### Antes de abrir un PR
+
+- `cd frontend` y luego `npm run build`: no debe dar errores de TypeScript.
+- Levanta el backend y comprueba que <http://127.0.0.1:8000/api/health> responda.
+- Prueba tu módulo en el navegador.
+
+---
+
+## Problemas frecuentes
+
+| Problema | Solución |
+|----------|----------|
+| `No matching distribution found for numpy==2.5.5` | Estás usando Python 3.11. Crea el entorno con `py -3.12 -m venv .venv`. |
+| «No se pudo contactar el servidor» en la interfaz | El backend no está corriendo en el puerto 8000. |
+| PowerShell no deja ejecutar `Activate.ps1` | Ejecuta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| El módulo 05 tarda mucho la primera vez | Está descargando el modelo (~2.3 GB). Solo pasa una vez. |
+| Mensajes `oneDNN` o `GPU support` al iniciar | Son avisos de TensorFlow, no errores. |
+
+Hay más casos en el [manual de instalación](docs/MANUAL_INSTALACION.md#7-problemas-frecuentes).
+
+---
+
+## Tecnologías
+
+**Backend:** Python 3.12 · FastAPI · Pydantic · scikit-learn · TensorFlow/Keras · PyTorch ·
+Hugging Face Transformers · pandas · NLTK
+**Frontend:** React 18 · TypeScript · Vite · d3-geo · lucide-react
+
+## Equipo
+
+| Módulo | Responsable (usuario de GitHub) |
+|--------|--------------------------------|
+| 01 · Tasación Lima, base del laboratorio | frouillon |
+| 02 · Portafolio de concursos OECE | Sergio-Osorio09 |
+| 03 · Clasificación de billetes | Alexander Villanueva |
+| 04 · Clústeres de distritos | jose-lv |
+| 05 · Resumen abstractivo | MaxSAVega |
