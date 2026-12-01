@@ -22,6 +22,8 @@ export type DatasetStats = {
   n_districts: number;
   n_property_types: number;
   median_price_usd: number;
+  /** "fallback" = muestra sintética; "csv:<archivo>" = datos reales. */
+  data_origin: string;
 };
 
 export type StatusResponse = {
@@ -379,6 +381,152 @@ export function summarizeText(
   signal?: AbortSignal,
 ): Promise<TextSummaryResponse> {
   return request<TextSummaryResponse>("/api/modules/text-summarization/summarize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Módulo 02 · Portafolio de concursos públicos (OECE)
+// ---------------------------------------------------------------------------
+
+export type TenderCategory = "goods" | "services" | "works";
+
+export type TenderProfile = {
+  rubro_keywords: string[];
+  categorias: TenderCategory[];
+  capacidad_financiera: number;
+  monto_minimo_interes: number;
+  presupuesto_postulaciones: number;
+  experiencia_anios: number;
+  personal_disponible: number;
+  capacidad_operativa: number;
+  departamento_base: string;
+  cobertura: "nacional" | "regional";
+  departamentos_cobertura: string[];
+  ventana_disponible: [string, string];
+};
+
+export type TenderParams = {
+  lambda_riesgo: number;
+  forma: "descuento" | "resta";
+  penalidades: boolean;
+  umbral: number;
+  top_n: number;
+  poblacion: number;
+  generaciones: number;
+};
+
+export type FuzzyVariable = {
+  nombre: string;
+  descripcion: string;
+  universo: [number, number];
+  terminos: Record<string, [number, number, number]>;
+};
+
+export type FuzzySystem = {
+  variables: FuzzyVariable[];
+  salida: Record<string, [number, number, number]>;
+  reglas: string[];
+};
+
+export type TenderStatus = {
+  loaded: boolean;
+  error: string | null;
+  dataset: {
+    fuente: string;
+    procesos: number;
+    vigentes: number;
+    fecha_referencia: string;
+    fecha_corte: string;
+  } | null;
+  empresas: Array<{ nombre: string; ficha: TenderProfile }>;
+  categorias: Record<TenderCategory, string>;
+  departamentos: string[];
+  compatibilidad: FuzzySystem;
+  riesgo: FuzzySystem;
+};
+
+export type FiredRule = { texto: string; activacion: number } | null;
+
+export type TenderCandidate = {
+  id: string;
+  ocid: string;
+  descripcion: string;
+  entidad: string;
+  departamento: string;
+  categoria: TenderCategory;
+  metodo: string;
+  monto_pen: number;
+  monto_estimado: boolean;
+  cierre_est: string | null;
+  personal_req: number;
+  score: number;
+  lectura: string;
+  entradas: Record<string, number>;
+  regla_dominante: FiredRule;
+  seleccionado: boolean;
+};
+
+export type TenderOptimizeResponse = {
+  ok: boolean;
+  mensaje?: string;
+  fecha_referencia?: string;
+  embudo: Array<{ etapa: string; quedan: number }>;
+  factibles: number;
+  aviso_umbral?: boolean;
+  candidatos?: TenderCandidate[];
+  portafolio?: {
+    seleccion: string[];
+    n_licitaciones: number;
+    suma_compatibilidad: number;
+    monto_total: number;
+    costo_postulacion: number;
+    personal_total: number;
+    fitness: number;
+    riesgo: number;
+    nivel_riesgo: string;
+    entradas_riesgo: Record<string, number>;
+    reglas_riesgo: FiredRule[];
+    descomposicion: Record<string, number>;
+  };
+  ag?: {
+    generaciones: number;
+    evaluaciones: number;
+    espacio_busqueda: number;
+    historial: { mejor: number[]; media: number[]; k_mejor: number[] };
+    ranking: Array<{ seleccion: string[]; fitness: number; riesgo: number }>;
+  };
+  exhaustivo?: {
+    fitness: number;
+    evaluados: number;
+    seleccion: string[];
+    coincide_con_ag: boolean;
+    tiempo_s: number;
+  } | null;
+  barrido_lambda?: Array<{
+    lambda: number;
+    n_licitaciones: number;
+    suma_compatibilidad: number;
+    riesgo: number;
+    fitness: number;
+  }>;
+  curva_riesgo?: Array<{ k: number; riesgo: number }>;
+  explicacion?: string;
+  tiempo_s?: number;
+};
+
+export function getTenderStatus(signal?: AbortSignal): Promise<TenderStatus> {
+  return request<TenderStatus>("/api/modules/tender-portfolio/status", { signal });
+}
+
+export function optimizeTenders(
+  body: { ficha: TenderProfile; params: TenderParams },
+  signal?: AbortSignal,
+): Promise<TenderOptimizeResponse> {
+  return request<TenderOptimizeResponse>("/api/modules/tender-portfolio/optimize", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

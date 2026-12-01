@@ -4,6 +4,10 @@ backend/.venv/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
+backend/scripts/salida_clusters/
+# Datos completos del OECE (se descargan con scripts/preparar_datos_oece.py)
+backend/data/tender_portfolio/oece_*.jsonl.gz
+backend/data/tender_portfolio/oece_*_procesos.parquet
 
 # Node
 frontend/node_modules/

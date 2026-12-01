@@ -382,7 +382,14 @@ def sample_parking(base_ppm2: float, rng: np.random.Generator) -> int:
 
 
 def build_fallback_frame() -> pd.DataFrame:
-    """Muestra sintética de Lima Metropolitana, reproducible, en USD."""
+    """Muestra sintética de Lima Metropolitana, reproducible, en USD.
+
+    Se usa solo cuando backend/data/lima_housing/ no tiene un CSV real (ver el README de esa
+    carpeta). Los precios base por m² de DISTRICT_USD_PER_M2 son referencias aproximadas del
+    mercado de departamentos de Lima; el resto (tipo, antigüedad, dormitorios, cocheras, ruido)
+    son supuestos del generador. Las métricas obtenidas con esta muestra NO miden el desempeño
+    del modelo sobre el mercado real.
+    """
     rng = np.random.default_rng(42)
     records: list[dict[str, object]] = []
     for district, base_ppm2 in DISTRICT_USD_PER_M2.items():
@@ -559,6 +566,7 @@ class LimaHousingService:
                 "n_districts": 0,
                 "n_property_types": 0,
                 "median_price_usd": 0.0,
+                "data_origin": self.data_origin,
             }
         return {
             "rows_raw": int(self.rows_raw),
@@ -566,6 +574,7 @@ class LimaHousingService:
             "n_districts": int(self.df["district"].nunique()),
             "n_property_types": int(self.df["property_type"].nunique()),
             "median_price_usd": round(float(self.df["price_usd"].median()), 2),
+            "data_origin": self.data_origin,
         }
 
     def status(self) -> dict:
