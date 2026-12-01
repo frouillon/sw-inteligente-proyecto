@@ -313,3 +313,75 @@ export function classifyBanknote(file: File, signal?: AbortSignal): Promise<Bank
     signal,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Módulo 05 · Resumen abstractivo
+// ---------------------------------------------------------------------------
+
+export type TextSummaryDefaults = {
+  max_length: number;
+  min_length: number;
+  num_beams: number;
+  chunk_max_words: number;
+};
+
+export type TextSummaryStatus = {
+  module: string;
+  model_name: string;
+  model_loaded: boolean;
+  device: string;
+  supports_reference_rouge: boolean;
+  max_input_chars: number;
+  max_input_words: number;
+  defaults: TextSummaryDefaults;
+};
+
+export type TextSummaryInput = {
+  text: string;
+  reference_summary?: string;
+  max_length: number;
+  min_length: number;
+  num_beams: number;
+  chunk_max_words: number;
+};
+
+export type TextSummaryStats = {
+  original_chars: number;
+  original_words: number;
+  original_sentences: number;
+  summary_words: number;
+  compression_pct: number;
+  chunks: number;
+  elapsed_seconds: number;
+};
+
+export type RougeScores = {
+  rouge1: number;
+  rouge2: number;
+  rougeL: number;
+};
+
+export type TextSummaryResponse = {
+  summary: string;
+  model_name: string;
+  device: string;
+  stats: TextSummaryStats;
+  rouge: RougeScores | null;
+  warnings: string[];
+};
+
+export function getTextSummaryStatus(signal?: AbortSignal): Promise<TextSummaryStatus> {
+  return request<TextSummaryStatus>("/api/modules/text-summarization/status", { signal });
+}
+
+export function summarizeText(
+  body: TextSummaryInput,
+  signal?: AbortSignal,
+): Promise<TextSummaryResponse> {
+  return request<TextSummaryResponse>("/api/modules/text-summarization/summarize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}

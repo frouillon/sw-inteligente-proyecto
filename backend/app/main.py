@@ -11,6 +11,7 @@ from app.modules.image_classification.service import image_classification_servic
 from app.modules.lima_housing.router import router as lima_housing_router
 from app.modules.lima_housing.service import housing_service
 from app.modules.template_module.router import router as template_router
+from app.modules.text_summarization.router import router as text_summarization_router
 
 
 @asynccontextmanager
@@ -37,6 +38,7 @@ app.add_middleware(
 app.include_router(lima_housing_router, prefix="/api/modules/lima-housing")
 app.include_router(image_classification_router, prefix="/api/modules/image-classification")
 app.include_router(district_clusters_router, prefix="/api/modules/district-clusters")
+app.include_router(text_summarization_router, prefix="/api/modules/text-summarization")
 app.include_router(template_router, prefix="/api/modules/template")
 
 

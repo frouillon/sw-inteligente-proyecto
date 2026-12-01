@@ -8,3 +8,8 @@ joblib==1.6.0
 pydantic==2.14.4
 tensorflow-cpu==2.21.0
 python-multipart==0.0.34
+transformers==4.57.1
+torch==2.8.0
+sentencepiece==0.2.1
+nltk==3.9.2
+rouge-score==0.1.2

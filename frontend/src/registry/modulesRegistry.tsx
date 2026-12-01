@@ -1,10 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Banknote, Box, Building2, MapPinned } from "lucide-react";
+import { Banknote, Box, Building2, FileText, MapPinned } from "lucide-react";
 import DistrictClusters from "../modules/district-clusters";
 import ImageClassification from "../modules/image-classification";
 import LimaHousing from "../modules/lima-housing";
 import SlotPlaceholder from "../modules/slot-placeholder";
+import TextSummarization from "../modules/text-summarization";
 
 export type ModuleBadge = "READY" | "SLOT";
 
@@ -53,5 +54,12 @@ export const modules: LabModule[] = [
     badge: "READY",
     icon: MapPinned,
     Component: () => <DistrictClusters />,
+  },
+  {
+    id: "text-summarization",
+    label: "05 · Resumen abstractivo",
+    badge: "READY",
+    icon: FileText,
+    Component: () => <TextSummarization />,
   },
 ];
