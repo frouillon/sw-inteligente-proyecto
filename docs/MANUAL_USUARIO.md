@@ -1,7 +1,7 @@
 # Manual de usuario — ML-LAB // UNMSM
 
 Este manual explica cómo usar cada uno de los cinco módulos de la aplicación. Para instalarla y
-ponerla en marcha, consulta el [manual de instalación](../README.md#manual-de-instalación).
+ponerla en marcha, consulta el [manual de instalación](MANUAL_INSTALACION.md).
 
 ## 1. Ingreso y navegación
 
