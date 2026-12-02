@@ -54,50 +54,38 @@ ponerla en marcha, consulta el [manual de instalación](MANUAL_INSTALACION.md).
 
 ---
 
-## 3. Módulo 02 · Portafolio de concursos OECE
+## 3. Módulo 02 · Demanda turística (series temporales)
 
-**Para qué sirve:** recomendar a una empresa **a qué licitaciones públicas del Estado peruano
-postular** y en qué combinación, equilibrando lo compatibles que son con la empresa y el riesgo de
-asumir demasiadas a la vez. Usa datos abiertos del OECE (SEACE).
+**Para qué sirve:** pronosticar cuántos comentarios (consultas y respuestas) tendrá el foro de
+TripAdvisor Perú en las próximas ventanas anuales, en total, por región de destino y por tipo de
+mensaje. Sirve a iPerú, municipalidades y agencias para planificar contenidos y personal.
 
-![Módulo 02 · resultado](img/02_resultado.jpg)
+![Módulo 02 · pronóstico](img/02_series_temporales.png)
 
 ### Pasos
 
-1. En **Perfil de ejemplo** elige una empresa simulada (TI, constructora o insumos médicos) o
-   edita los campos para describir tu empresa:
-   - **Palabras clave del rubro**: una por línea (p. ej. *software*, *laptop*, *soporte técnico*).
-   - **Categorías**: Bienes, Servicios y/u Obras.
-   - **Capacidad financiera**, **monto mínimo de interés** y **presupuesto de postulaciones** (S/).
-   - **Años de experiencia**, **personal disponible** y **proyectos simultáneos** que soporta.
-   - **Departamento base**, **cobertura** (nacional o regional) y departamentos de cobertura.
-2. En **Modelo** ajusta, si quieres:
-   - **λ aversión al riesgo**: más alto = portafolios más pequeños y seguros.
-   - **Riesgo en el fitness**: *Descuento* (recomendado) o *Resta*.
-   - **Umbral de compatibilidad** y **Top-N candidatos**: cuántos concursos pasan al algoritmo genético.
-   - **Población** y **Generaciones** del algoritmo genético.
-3. Pulsa **Optimizar portafolio**. El cálculo tarda entre 1 y 3 segundos.
+1. En **Serie** elige qué quieres pronosticar: el total del foro, una región (Cusco, Lima,
+   Perú general, Piura, etc.) o el tipo de mensaje (consultas originales o respuestas).
+2. En **Modelo** deja *Automático* para usar el que tuvo menor error en el backtesting, o fuerza
+   uno de los 8 modelos para compararlo.
+3. En **Horizonte** indica cuántas ventanas anuales quieres pronosticar (1 a 5).
+4. El resultado se recalcula solo al cambiar cualquiera de los tres campos.
 
-### Pestañas de resultados
+### Qué muestra
 
-| Pestaña | Qué muestra |
-|---------|-------------|
-| **Resultado** | Indicadores (nº de licitaciones, compatibilidad total, riesgo, monto, costo de postular), la tabla del portafolio recomendado, una explicación en lenguaje natural y la composición del fitness |
-| **Concursos y compatibilidad** | El embudo del filtro (cuántos concursos descarta cada regla) y la tabla de candidatos con sus entradas difusas, su compatibilidad 0-100 y la regla que más influyó. Los elegidos están marcados con ✓ |
-| **Algoritmo genético** | Curva de convergencia, comparación con la búsqueda exhaustiva (cuando es posible), barrido de λ y mejores portafolios encontrados |
-| **Riesgo del portafolio** | Entradas del riesgo (cantidad, capital, personal, choque de fechas), reglas activadas y curva de riesgo según el número de licitaciones |
-| **Sistemas difusos** | Variables y la base de reglas completa de los dos sistemas difusos |
-
-![Módulo 02 · algoritmo genético](img/02_algoritmo_genetico.jpg)
-
-![Módulo 02 · riesgo](img/02_riesgo.jpg)
+| Sección | Contenido |
+|---------|-----------|
+| **Indicadores** | Modelo usado, mejor modelo del backtesting, último valor real, primer pronóstico y tendencia (sube, baja o estable, con su variación %) |
+| **Gráfico** | Serie histórica, predicciones del backtesting (línea punteada), pronóstico con su intervalo del 80 % y la ventana de la pandemia resaltada |
+| **Pronóstico** | Tabla con el valor pronosticado y los límites inferior y superior por ventana |
+| **Backtesting** | MAE, RMSE, sMAPE y RelMAE de los 8 modelos en las 3 últimas ventanas; el mejor lleva ★ |
 
 ### Recomendaciones
 
-- Si aparece «Ningún concurso pasa el filtro», amplía las palabras clave, las categorías o la
-  capacidad financiera; el embudo muestra qué regla está descartando todo.
-- Los montos marcados como **est.** son estimados (el OECE permite reservar el valor referencial).
-  Revisa siempre las bases del concurso en el SEACE antes de postular.
+- Cada punto es una **ventana anual contada hacia atrás desde la extracción** (11-jun-2026),
+  porque TripAdvisor solo muestra «Hace N años». La ventana 2025/26 va de junio 2025 a junio 2026.
+- Si RelMAE es mayor que 1, ese modelo lo hace peor que repetir el último valor.
+- Con solo 11 puntos por serie, toma el pronóstico como una tendencia y no como una cifra exacta.
 
 ---
 

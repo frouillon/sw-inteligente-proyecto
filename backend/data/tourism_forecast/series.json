@@ -1,0 +1,260 @@
+{
+ "fuente": "Foro TripAdvisor Perú (scraping propio)",
+ "fecha_extraccion": "2026-06-11",
+ "mensajes_crudos": 32700,
+ "mensajes_limpios": 26760,
+ "mensajes_en_ventanas": 24968,
+ "hilos": 4709,
+ "anios_cierre": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "ventanas": [
+  "2015/16",
+  "2016/17",
+  "2017/18",
+  "2018/19",
+  "2019/20",
+  "2020/21",
+  "2021/22",
+  "2022/23",
+  "2023/24",
+  "2024/25",
+  "2025/26"
+ ],
+ "covid": [
+  2021
+ ],
+ "series": [
+  {
+   "grupo": "Total",
+   "nombre": "Total del foro",
+   "valores": [
+    3913,
+    5813,
+    5587,
+    4272,
+    2291,
+    438,
+    942,
+    817,
+    526,
+    306,
+    63
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Cusco",
+   "valores": [
+    1643,
+    2606,
+    2462,
+    2264,
+    908,
+    100,
+    345,
+    314,
+    271,
+    160,
+    25
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Perú (general)",
+   "valores": [
+    1188,
+    1544,
+    1456,
+    822,
+    660,
+    208,
+    319,
+    254,
+    137,
+    80,
+    13
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Lima",
+   "valores": [
+    583,
+    1043,
+    973,
+    801,
+    434,
+    88,
+    208,
+    164,
+    94,
+    50,
+    23
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Piura",
+   "valores": [
+    92,
+    119,
+    164,
+    56,
+    81,
+    14,
+    12,
+    23,
+    5,
+    7,
+    2
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Ica",
+   "valores": [
+    111,
+    130,
+    76,
+    58,
+    37,
+    4,
+    16,
+    21,
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Arequipa",
+   "valores": [
+    82,
+    95,
+    101,
+    57,
+    52,
+    0,
+    13,
+    5,
+    0,
+    4,
+    0
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Puno",
+   "valores": [
+    63,
+    79,
+    83,
+    32,
+    27,
+    8,
+    5,
+    27,
+    10,
+    0,
+    0
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Tumbes",
+   "valores": [
+    20,
+    47,
+    46,
+    28,
+    32,
+    5,
+    6,
+    4,
+    1,
+    2,
+    0
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Tacna",
+   "valores": [
+    5,
+    23,
+    76,
+    34,
+    31,
+    8,
+    2,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "grupo": "Región",
+   "nombre": "Loreto",
+   "valores": [
+    28,
+    39,
+    52,
+    36,
+    17,
+    0,
+    3,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "grupo": "Tipo de mensaje",
+   "nombre": "Consultas (originales)",
+   "valores": [
+    625,
+    1025,
+    1058,
+    820,
+    432,
+    83,
+    197,
+    176,
+    101,
+    61,
+    17
+   ]
+  },
+  {
+   "grupo": "Tipo de mensaje",
+   "nombre": "Respuestas",
+   "valores": [
+    3288,
+    4788,
+    4529,
+    3452,
+    1859,
+    355,
+    745,
+    641,
+    425,
+    245,
+    46
+   ]
+  }
+ ]
+}

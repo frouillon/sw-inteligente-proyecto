@@ -10,8 +10,8 @@ from app.modules.image_classification.router import router as image_classificati
 from app.modules.image_classification.service import image_classification_service
 from app.modules.lima_housing.router import router as lima_housing_router
 from app.modules.lima_housing.service import housing_service
-from app.modules.tender_portfolio.router import router as tender_portfolio_router
-from app.modules.tender_portfolio.service import tender_portfolio_service
+from app.modules.tourism_forecast.router import router as tourism_forecast_router
+from app.modules.tourism_forecast.service import tourism_forecast_service
 from app.modules.text_summarization.router import router as text_summarization_router
 
 
@@ -20,7 +20,7 @@ async def lifespan(_app: FastAPI):
     # No entrena al arrancar: solo reutiliza artefactos si ya existen.
     housing_service.try_load_artifacts()
     image_classification_service.try_load_artifacts()
-    tender_portfolio_service.try_load_artifacts()
+    tourism_forecast_service.try_load_artifacts()
     yield
 
 
@@ -38,7 +38,7 @@ app.add_middleware(
 )
 
 app.include_router(lima_housing_router, prefix="/api/modules/lima-housing")
-app.include_router(tender_portfolio_router, prefix="/api/modules/tender-portfolio")
+app.include_router(tourism_forecast_router, prefix="/api/modules/tourism-forecast")
 app.include_router(image_classification_router, prefix="/api/modules/image-classification")
 app.include_router(district_clusters_router, prefix="/api/modules/district-clusters")
 app.include_router(text_summarization_router, prefix="/api/modules/text-summarization")

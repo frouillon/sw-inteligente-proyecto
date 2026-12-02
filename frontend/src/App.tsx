@@ -2,7 +2,8 @@ import { useState } from "react";
 import { modules } from "./registry/modulesRegistry";
 
 export default function App() {
-  const [activeId, setActiveId] = useState(modules[0]?.id ?? "lima-housing");
+  // permite abrir un módulo directo con #<id> (ej. /#tourism-forecast)
+  const [activeId, setActiveId] = useState(() => window.location.hash.slice(1) || modules[0]?.id || "lima-housing");
   const active = modules.find((item) => item.id === activeId) ?? modules[0];
 
   if (!active) {
