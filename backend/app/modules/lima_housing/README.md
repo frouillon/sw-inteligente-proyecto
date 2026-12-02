@@ -1,8 +1,33 @@
 # 01 · Tasación Lima (Random Forest)
 
-> Guía para exponer el módulo en unos 5 minutos. Elige las partes que quieras contar; el orden sugerido está al final.
+> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
 
-![Módulo 01](../../../../docs/img/01_tasacion.jpg)
+
+## Expo de 1 minuto
+
+![Ejemplo: departamento en Miraflores](../../../../docs/img/expo/01_ejemplo_miraflores.jpg)
+
+*Ejemplo: departamento de 95 m² en Miraflores, tasado en **USD 218 661** (17.5 % bajo la mediana del distrito por m²). A la derecha, R² 0.81 e importancia de variables.*
+
+| Seg. | Qué decir |
+|---|---|
+| 0-15 | **Problema:** estimar el precio de venta de un inmueble en Lima según distrito, tipo, área, dormitorios, baños, cocheras y antigüedad. |
+| 15-35 | **Modelo:** Random Forest dentro de un `Pipeline` (one-hot + imputación). Se entrena sobre `log(precio)` porque los precios tienen cola larga. |
+| 35-50 | **Resultado:** R² 0.81, MAE ~41 900 USD. El área (0.59) y el distrito (0.21) son lo que más pesa. |
+| 50-60 | **Cierre:** da precio, rango ± MAE y comparación con la mediana del distrito. |
+
+**Código para mostrar:**
+
+| Qué | Dónde |
+|---|---|
+| Pipeline one-hot + Random Forest | `backend/app/modules/lima_housing/service.py:511` (`build_pipeline`) |
+| Entrenar sobre log del precio | `backend/app/modules/lima_housing/service.py:620` |
+| Predicción y vuelta con `expm1` | `backend/app/modules/lima_housing/service.py:738` |
+| Importancia de variables | `backend/app/modules/lima_housing/service.py:477` |
+
+---
+
+## Material extra (si hay tiempo o preguntas)
 
 ## 1. El problema (30 s)
 
@@ -67,7 +92,7 @@ La pantalla también muestra la **importancia de variables** del bosque: el áre
 | Artefactos | `backend/artifacts/lima_housing/model.joblib`, `metadata.json` |
 | Pantalla | `frontend/src/modules/lima-housing/index.tsx` |
 
-## Guion sugerido de 5 min
+## Guion largo (5 min, opcional)
 
 | Tiempo | Qué decir |
 |---|---|

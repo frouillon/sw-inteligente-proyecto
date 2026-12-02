@@ -1,8 +1,38 @@
 # 03 · Clasificación de billetes peruanos (MobileNetV2)
 
-> Guía para exponer el módulo en unos 5 minutos. Elige las partes que quieras contar; el orden sugerido está al final.
+> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
 
-![Módulo 03](../../../../docs/img/03_clasificar.jpg)
+
+## Expo de 1 minuto
+
+![Métricas del modelo](../../../../docs/img/03_metricas.jpg)
+
+*Pestaña de métricas: accuracy y matriz de confusión en 372 imágenes de prueba.*
+
+| Seg. | Qué decir |
+|---|---|
+| 0-15 | **Problema:** reconocer un billete peruano por foto (denominación, lado y serie), útil para personas con discapacidad visual y cajeros. |
+| 15-35 | **Modelo:** transfer learning con MobileNetV2 preentrenada en ImageNet. Primero se entrena solo la cabeza (16 clases) y después se hace fine-tuning de las últimas capas. |
+| 35-50 | **Resultado:** 89.8 % de accuracy y macro F1 0.897. Casi todos los errores son entre lados del mismo billete. |
+| 50-60 | **Cierre:** devuelve top 5 y avisa con baja confianza si la probabilidad es menor que 0.80. |
+
+![Pantalla de clasificación](../../../../docs/img/03_clasificar.jpg)
+
+**Código para mostrar:**
+
+| Qué | Dónde |
+|---|---|
+| Base MobileNetV2 congelada | `backend/scripts/entrenar_billetes.py:107` |
+| Rescaling a [-1, 1] + cabeza Dense 16 | `backend/scripts/entrenar_billetes.py:113` a `:117` |
+| Fine-tuning (descongelar sin BatchNorm) | `backend/scripts/entrenar_billetes.py:125` |
+| Nombre de clase -> denominación, lado, serie | `backend/app/modules/image_classification/service.py:22` |
+| Predicción top 5 + baja confianza | `backend/app/modules/image_classification/service.py:105` y `:133` |
+
+> Las capturas de este módulo son del manual de usuario y en el menú todavía dice "Portafolio OECE" en el 02. Si quieres una con un billete clasificado, sácala con una foto propia.
+
+---
+
+## Material extra (si hay tiempo o preguntas)
 
 ## 1. El problema (30 s)
 
@@ -69,7 +99,7 @@ La pantalla muestra la **matriz de confusión**: los errores típicos son entre 
 | Artefactos | `backend/artifacts/image_classification/` (modelo `.keras`, clases, métricas) |
 | Pantalla | `frontend/src/modules/image-classification/index.tsx` |
 
-## Guion sugerido de 5 min
+## Guion largo (5 min, opcional)
 
 | Tiempo | Qué decir |
 |---|---|

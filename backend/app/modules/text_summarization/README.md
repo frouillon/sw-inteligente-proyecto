@@ -1,8 +1,34 @@
 # 05 · Resumen abstractivo de texto (mT5 XLSum)
 
-> Guía para exponer el módulo en unos 5 minutos. Elige las partes que quieras contar; el orden sugerido está al final.
+> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
 
-![Módulo 05](../../../../docs/img/05_resumen.jpg)
+
+## Expo de 1 minuto
+
+![Ejemplo de resumen](../../../../docs/img/expo/05_ejemplo_resumen.jpg)
+
+*Ejemplo real: 321 palabras -> 41 (87 % de compresión) en 2 fragmentos. Ojo: el resumen menciona "la Universidad de Stanford", que **no está en el texto**. Es una alucinación típica de los modelos abstractivos.*
+
+| Seg. | Qué decir |
+|---|---|
+| 0-15 | **Problema:** resumir textos largos en español. Es **abstractivo**: genera frases nuevas, no copia oraciones. |
+| 15-35 | **Modelo:** mT5 multilingüe afinado en XLSum. Solo acepta unos 512 tokens, así que partimos el texto en fragmentos de oraciones completas y resumimos cada uno. |
+| 35-50 | **Generación:** beam search con 4 haces y sin repetir bigramas. Si hay un resumen de referencia, se mide con ROUGE-1/2/L. |
+| 50-60 | **Cierre:** comprime mucho, pero puede alucinar (como Stanford en el ejemplo), así que siempre hay que revisarlo. |
+
+**Código para mostrar:**
+
+| Qué | Dónde |
+|---|---|
+| Partir en fragmentos sin cortar oraciones | `backend/app/modules/text_summarization/service.py:67` |
+| Cargar mT5 bajo demanda | `backend/app/modules/text_summarization/service.py:91` |
+| Generar con beam search | `backend/app/modules/text_summarization/service.py:120` (parámetros en `:129`) |
+| ROUGE | `backend/app/modules/text_summarization/service.py:175` |
+| Flujo completo | `backend/app/modules/text_summarization/service.py:201` (`summarize`) |
+
+---
+
+## Material extra (si hay tiempo o preguntas)
 
 ## 1. El problema (30 s)
 
@@ -65,7 +91,7 @@ output = self.pipeline(chunk, max_length=max_length, min_length=min_length,
 | API | `GET /status`, `POST /summarize` |
 | Pantalla | `frontend/src/modules/text-summarization/index.tsx` |
 
-## Guion sugerido de 5 min
+## Guion largo (5 min, opcional)
 
 | Tiempo | Qué decir |
 |---|---|

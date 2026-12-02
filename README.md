@@ -55,8 +55,8 @@ Abre **<http://localhost:5173>** y elige un módulo en la barra lateral.
 
 ## Guías para la exposición
 
-Cada módulo tiene un `README.md` pensado para exponerlo en unos 5 minutos: el problema, los
-fragmentos de código clave, las métricas, una demo sugerida y un guion con tiempos.
+Cada módulo tiene un `README.md` con un **guion de 1 minuto**, capturas de un ejemplo y la ubicación
+exacta (archivo:línea) de los fragmentos de código clave, más material extra por si hay preguntas.
 
 | Módulo | Guía |
 |--------|------|

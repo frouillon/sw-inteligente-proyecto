@@ -1,8 +1,38 @@
 # 04 · Clústeres de distritos del Perú (KMeans)
 
-> Guía para exponer el módulo en unos 5 minutos. Elige las partes que quieras contar; el orden sugerido está al final.
+> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
 
-![Módulo 04](../../../../docs/img/04_mapa.jpg)
+
+## Expo de 1 minuto
+
+![Mapa de clústeres](../../../../docs/img/04_mapa.jpg)
+
+| Seg. | Qué decir |
+|---|---|
+| 0-15 | **Problema:** decidir dónde invertir primero en agua, saneamiento, energía y conectividad. Agrupamos los 1 874 distritos según 10 carencias del Censo 2017. |
+| 15-35 | **Modelo:** StandardScaler + KMeans con k = 3, elegido comparando silhouette e inercia de k = 2 a 8. |
+| 35-50 | **Resultado:** 3 perfiles con prioridad baja, media y alta. Silhouette 0.315 en prueba y ARI 0.90 en validación cruzada (grupos estables). |
+| 50-60 | **Cierre:** un distrito nuevo se clasifica por el centroide más cercano, y si está muy lejos se marca como atípico. |
+
+![Perfiles de los clústeres](../../../../docs/img/expo/04_perfiles_clusters.jpg)
+
+![Ejemplo: evaluar un distrito](../../../../docs/img/expo/04_ejemplo_evaluar.jpg)
+
+*Ejemplo con valores aleatorios: cae en C0, pero con percentil 99 de distancia, así que sale como **caso atípico**.*
+
+**Código para mostrar:**
+
+| Qué | Dónde |
+|---|---|
+| Estandarizar | `backend/scripts/entrenar_clusters.py:69` |
+| Barrido de k (justifica k = 3) | `backend/scripts/entrenar_clusters.py:74` |
+| KMeans final | `backend/scripts/entrenar_clusters.py:78` |
+| Clasificar por centroide más cercano | `backend/app/modules/district_clusters/service.py:333` (línea clave `:342`) |
+| Regla de atípico (p95) | `backend/app/modules/district_clusters/service.py:386` |
+
+---
+
+## Material extra (si hay tiempo o preguntas)
 
 ## 1. El problema (30 s)
 
@@ -67,7 +97,7 @@ Métricas en el conjunto de prueba: **silhouette 0.315**, Davies-Bouldin 1.20. C
 | Datos | `backend/data/district_clusters/` (dataset, perfiles, parámetros, GeoJSON) |
 | Pantalla y mapa | `frontend/src/modules/district-clusters/index.tsx` (d3-geo) |
 
-## Guion sugerido de 5 min
+## Guion largo (5 min, opcional)
 
 | Tiempo | Qué decir |
 |---|---|

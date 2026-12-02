@@ -1,8 +1,37 @@
 # 02 · Pronóstico de demanda turística (series temporales)
 
-> Guía para exponer el módulo en unos 5 minutos. Elige las partes que quieras contar; el orden sugerido está al final.
+> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
 
-![Módulo 02](../../../../docs/img/02_series_temporales.png)
+
+## Expo de 1 minuto
+
+![Ejemplo: serie de Cusco](../../../../docs/img/expo/02_ejemplo_cusco.jpg)
+
+*Ejemplo: serie de Cusco con su backtesting (punteado), pronóstico 2026/27 a 2028/29 e intervalo del 80 %. La franja roja es la pandemia.*
+
+| Seg. | Qué decir |
+|---|---|
+| 0-15 | **Problema:** anticipar cuánta información turística pedirán los viajeros (comentarios del foro TripAdvisor Perú), en total y por región. |
+| 15-30 | **Datos:** scraping propio de 32 700 mensajes. Las fechas vienen como "Hace N años", así que armamos ventanas anuales hacia atrás desde la extracción. |
+| 30-50 | **Modelos:** 8 (naive, Holt, regresión con dummy COVID, Ridge autorregresivo...). Backtesting en los 3 últimos años y gana el de menor MAE. |
+| 50-60 | **Resultado:** en el total gana Ridge AR (RelMAE 0.46, la mitad del error del naive) y pronostica unos 78 comentarios para 2026/27. |
+
+![Serie total](../../../../docs/img/02_series_temporales.png)
+
+**Código para mostrar:**
+
+| Qué | Dónde |
+|---|---|
+| "Hace N años" -> ventana anual | `backend/scripts/preparar_series_turismo.py:26` y `:77` |
+| Región desde la URL del hilo | `backend/scripts/preparar_series_turismo.py:39` |
+| Regresión con dummy COVID | `backend/app/modules/tourism_forecast/models.py:79` |
+| Ridge autorregresivo | `backend/app/modules/tourism_forecast/models.py:88` |
+| Backtesting de origen móvil | `backend/app/modules/tourism_forecast/service.py:55` (línea clave `:62`) |
+| Intervalo del 80 % | `backend/app/modules/tourism_forecast/service.py:106` |
+
+---
+
+## Material extra (si hay tiempo o preguntas)
 
 ## 1. El problema (30 s)
 
@@ -92,7 +121,7 @@ Resultado en la serie total: **Ridge autorregresivo** gana (RelMAE 0.46) y predi
 | Pantalla | `frontend/src/modules/tourism-forecast/index.tsx` (gráfico SVG propio) |
 | Notebook original | `notebooks/Series_Temporales_..._20130037.ipynb` |
 
-## Guion sugerido de 5 min
+## Guion largo (5 min, opcional)
 
 | Tiempo | Qué decir |
 |---|---|
