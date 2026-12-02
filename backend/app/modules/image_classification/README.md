@@ -1,20 +1,20 @@
 # 03 · Clasificación de billetes peruanos (MobileNetV2)
 
-> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
+> Guía de exposición: arriba está lo esencial (puntos clave, capturas y código); abajo hay material extra para profundizar o responder preguntas.
 
 
-## Expo de 1 minuto
+## Lo esencial
 
 ![Métricas del modelo](../../../../docs/img/03_metricas.jpg)
 
 *Pestaña de métricas: accuracy y matriz de confusión en 372 imágenes de prueba.*
 
-| Seg. | Qué decir |
-|---|---|
-| 0-15 | **Problema:** reconocer un billete peruano por foto (denominación, lado y serie), útil para personas con discapacidad visual y cajeros. |
-| 15-35 | **Modelo:** transfer learning con MobileNetV2 preentrenada en ImageNet. Primero se entrena solo la cabeza (16 clases) y después se hace fine-tuning de las últimas capas. |
-| 35-50 | **Resultado:** 89.8 % de accuracy y macro F1 0.897. Casi todos los errores son entre lados del mismo billete. |
-| 50-60 | **Cierre:** devuelve top 5 y avisa con baja confianza si la probabilidad es menor que 0.80. |
+**Puntos clave:**
+
+1. **Problema:** reconocer un billete peruano por foto (denominación, lado y serie), útil para personas con discapacidad visual y cajeros.
+2. **Modelo:** transfer learning con MobileNetV2 preentrenada en ImageNet. Primero se entrena solo la cabeza (16 clases) y después se hace fine-tuning de las últimas capas.
+3. **Resultado:** 89.8 % de accuracy y macro F1 0.897. Casi todos los errores son entre lados del mismo billete.
+4. **Cierre:** devuelve top 5 y avisa con baja confianza si la probabilidad es menor que 0.80.
 
 ![Pantalla de clasificación](../../../../docs/img/03_clasificar.jpg)
 
@@ -32,13 +32,13 @@
 
 ---
 
-## Material extra (si hay tiempo o preguntas)
+## Material extra (para profundizar o responder preguntas)
 
-## 1. El problema (30 s)
+## 1. El problema
 
 Reconocer billetes de forma automática ayuda a personas con discapacidad visual, a cajeros y a máquinas de cobro. El módulo identifica la **denominación** (10, 20, 50, 100), el **lado** (anverso o reverso) y la **serie** (antigua o nueva) a partir de una foto.
 
-## 2. Las clases (30 s)
+## 2. Las clases
 
 4 denominaciones × 2 lados × 2 series = **16 clases**. El nombre de cada clase ya trae la información:
 
@@ -48,7 +48,7 @@ CLASS_PATTERN = re.compile(r"^billete(\d+)_(anverso|reverso)_(antiguo|nuevo)$")
 # "billete50_reverso_nuevo" -> {denomination: 50, side: "reverso", series: "nueva"}
 ```
 
-## 3. El modelo: transfer learning (1 min 30 s)
+## 3. El modelo: transfer learning
 
 En vez de entrenar una CNN desde cero (harían falta miles de fotos), se reutiliza **MobileNetV2 preentrenada en ImageNet** y solo se entrena una cabeza nueva.
 
@@ -65,7 +65,7 @@ outputs = layers.Dense(num_classes, activation="softmax")(x)
 - **Fase 2 (fine-tuning):** se descongelan las últimas capas de la base, excepto BatchNormalization.
 - **Aumento de datos** dentro del modelo: giros, zoom, brillo y contraste. En inferencia se apaga con `training=False`.
 
-## 4. Métricas (45 s)
+## 4. Métricas
 
 | Métrica | Valor |
 |---|---|
@@ -75,7 +75,7 @@ outputs = layers.Dense(num_classes, activation="softmax")(x)
 
 La pantalla muestra la **matriz de confusión**: los errores típicos son entre lados del mismo billete, no entre denominaciones.
 
-## 5. Demo (1 min)
+## 5. Demo
 
 1. Subir la foto de un billete y mostrar el top 5 de probabilidades.
 2. Subir una foto borrosa o de lado: aparece el aviso de **baja confianza** (umbral 0.80).
@@ -98,14 +98,3 @@ La pantalla muestra la **matriz de confusión**: los errores típicos son entre 
 | Inferencia | `backend/app/modules/image_classification/service.py` |
 | Artefactos | `backend/artifacts/image_classification/` (modelo `.keras`, clases, métricas) |
 | Pantalla | `frontend/src/modules/image-classification/index.tsx` |
-
-## Guion largo (5 min, opcional)
-
-| Tiempo | Qué decir |
-|---|---|
-| 0:00 a 0:30 | Problema |
-| 0:30 a 1:00 | Las 16 clases |
-| 1:00 a 2:30 | Transfer learning en 2 fases |
-| 2:30 a 3:15 | Métricas y matriz de confusión |
-| 3:15 a 4:30 | Demo con una foto buena y una mala |
-| 4:30 a 5:00 | Limitaciones y cierre |
