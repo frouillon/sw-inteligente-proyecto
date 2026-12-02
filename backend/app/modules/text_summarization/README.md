@@ -1,20 +1,20 @@
 # 05 · Resumen abstractivo de texto (mT5 XLSum)
 
-> Guía de exposición: arriba está la versión de **1 minuto**; abajo hay material extra por si hay tiempo o preguntas.
+> Guía de exposición: arriba está lo esencial (puntos clave, capturas y código); abajo hay material extra para profundizar o responder preguntas.
 
 
-## Expo de 1 minuto
+## Lo esencial
 
 ![Ejemplo de resumen](../../../../docs/img/expo/05_ejemplo_resumen.jpg)
 
 *Ejemplo real: 321 palabras -> 41 (87 % de compresión) en 2 fragmentos. Ojo: el resumen menciona "la Universidad de Stanford", que **no está en el texto**. Es una alucinación típica de los modelos abstractivos.*
 
-| Seg. | Qué decir |
-|---|---|
-| 0-15 | **Problema:** resumir textos largos en español. Es **abstractivo**: genera frases nuevas, no copia oraciones. |
-| 15-35 | **Modelo:** mT5 multilingüe afinado en XLSum. Solo acepta unos 512 tokens, así que partimos el texto en fragmentos de oraciones completas y resumimos cada uno. |
-| 35-50 | **Generación:** beam search con 4 haces y sin repetir bigramas. Si hay un resumen de referencia, se mide con ROUGE-1/2/L. |
-| 50-60 | **Cierre:** comprime mucho, pero puede alucinar (como Stanford en el ejemplo), así que siempre hay que revisarlo. |
+**Puntos clave:**
+
+1. **Problema:** resumir textos largos en español. Es **abstractivo**: genera frases nuevas, no copia oraciones.
+2. **Modelo:** mT5 multilingüe afinado en XLSum. Solo acepta unos 512 tokens, así que partimos el texto en fragmentos de oraciones completas y resumimos cada uno.
+3. **Generación:** beam search con 4 haces y sin repetir bigramas. Si hay un resumen de referencia, se mide con ROUGE-1/2/L.
+4. **Cierre:** comprime mucho, pero puede alucinar (como Stanford en el ejemplo), así que siempre hay que revisarlo.
 
 **Código para mostrar:**
 
@@ -28,18 +28,18 @@
 
 ---
 
-## Material extra (si hay tiempo o preguntas)
+## Material extra (para profundizar o responder preguntas)
 
-## 1. El problema (30 s)
+## 1. El problema
 
 Leer documentos largos (bases de licitaciones, noticias, informes) toma tiempo. El módulo **resume textos largos en español con sus propias palabras**.
 
-## 2. Extractivo vs abstractivo (30 s)
+## 2. Extractivo vs abstractivo
 
 - **Extractivo:** copia las oraciones más importantes tal cual.
 - **Abstractivo (este):** **genera texto nuevo**, parafrasea y junta ideas, como lo haría una persona.
 
-## 3. El modelo (1 min 30 s)
+## 3. El modelo
 
 **mT5 multilingüe afinado en XLSum** (`csebuetnlp/mT5_multilingual_XLSum`), un transformer encoder-decoder entrenado con 1 millón de pares noticia-resumen de la BBC en 45 idiomas, incluido el español.
 
@@ -65,13 +65,13 @@ output = self.pipeline(chunk, max_length=max_length, min_length=min_length,
                        do_sample=False, num_beams=num_beams, no_repeat_ngram_size=2)
 ```
 
-## 4. Evaluación (45 s)
+## 4. Evaluación
 
 - **ROUGE-1 / 2 / L:** si pegas un resumen de referencia, compara palabras, bigramas y la secuencia común más larga.
 - **Compresión:** cuánto se redujo el texto.
 - **Tiempo** de generación (CPU o GPU).
 
-## 5. Demo (1 min)
+## 5. Demo
 
 1. Pulsar *Ejemplo* (texto sobre contrataciones públicas) y luego *Generar resumen*.
 2. Mostrar palabras de origen contra palabras del resumen, la compresión y los fragmentos.
@@ -90,14 +90,3 @@ output = self.pipeline(chunk, max_length=max_length, min_length=min_length,
 | Fragmentación, modelo y ROUGE | `backend/app/modules/text_summarization/service.py` |
 | API | `GET /status`, `POST /summarize` |
 | Pantalla | `frontend/src/modules/text-summarization/index.tsx` |
-
-## Guion largo (5 min, opcional)
-
-| Tiempo | Qué decir |
-|---|---|
-| 0:00 a 0:30 | Problema |
-| 0:30 a 1:00 | Extractivo vs abstractivo |
-| 1:00 a 2:30 | mT5, fragmentación y beam search |
-| 2:30 a 3:15 | ROUGE y compresión |
-| 3:15 a 4:30 | Demo |
-| 4:30 a 5:00 | Limitaciones y cierre |
