@@ -1,122 +1,104 @@
 # 02 · Pronóstico de demanda turística (series temporales)
 
-> Guía de exposición: arriba está lo esencial (puntos clave, capturas y código); abajo hay material extra para profundizar o responder preguntas.
+> Ficha de apoyo para exponer: lo principal del módulo, el código que conviene mostrar y respuestas rápidas a posibles preguntas.
 
+**En una frase:** pronostica cuántos comentarios tendrá el foro TripAdvisor Perú en los próximos años (en total y por región), comparando 8 modelos de series temporales.
 
-## Lo esencial
+## Datos clave
 
-![Ejemplo: serie de Cusco](../../../../docs/img/expo/02_ejemplo_cusco.jpg)
-
-*Ejemplo: serie de Cusco con su backtesting (punteado), pronóstico 2026/27 a 2028/29 e intervalo del 80 %. La franja roja es la pandemia.*
-
-**Puntos clave:**
-
-1. **Problema:** anticipar cuánta información turística pedirán los viajeros (comentarios del foro TripAdvisor Perú), en total y por región.
-2. **Datos:** scraping propio de 32 700 mensajes. Las fechas vienen como "Hace N años", así que armamos ventanas anuales hacia atrás desde la extracción.
-3. **Modelos:** 8 (naive, Holt, regresión con dummy COVID, Ridge autorregresivo...). Backtesting en los 3 últimos años y gana el de menor MAE.
-4. **Resultado:** en el total gana Ridge AR (RelMAE 0.46, la mitad del error del naive) y pronostica unos 78 comentarios para 2026/27.
-
-![Serie total](../../../../docs/img/02_series_temporales.png)
-
-**Código para mostrar:**
-
-| Qué | Dónde |
+| | |
 |---|---|
-| "Hace N años" -> ventana anual | `backend/scripts/preparar_series_turismo.py:26` y `:77` |
-| Región desde la URL del hilo | `backend/scripts/preparar_series_turismo.py:39` |
-| Regresión con dummy COVID | `backend/app/modules/tourism_forecast/models.py:79` |
-| Ridge autorregresivo | `backend/app/modules/tourism_forecast/models.py:88` |
-| Backtesting de origen móvil | `backend/app/modules/tourism_forecast/service.py:55` (línea clave `:62`) |
-| Intervalo del 80 % | `backend/app/modules/tourism_forecast/service.py:106` |
+| **Problema** | iPerú, PromPerú, municipalidades y agencias necesitan anticipar cuánta información turística pedirán los viajeros para planificar contenidos y personal |
+| **Dataset** | **Scraping propio** del foro TripAdvisor Perú con Selenium: **32 700 mensajes**, **4 709 hilos**. Mismo corpus del notebook de metodología técnica |
+| **Series** | 13 series anuales de 11 puntos (2015/16 a 2025/26): total, 10 regiones y tipo de mensaje (consultas y respuestas) |
+| **Técnica** | 8 modelos de series + backtesting de origen móvil |
+| **Resultado** | En la serie total gana **Ridge autorregresivo**, con **RelMAE 0.46** (la mitad del error del naive) |
+| **Salida** | Pronóstico a 1-5 años con intervalo del 80 % y tendencia (sube, baja, estable) |
 
----
+## Lo principal a mencionar
 
-## Material extra (para profundizar o responder preguntas)
+- TripAdvisor no da fechas exactas, solo **"Hace N años"**: por eso se usan **ventanas anuales hacia atrás** desde la fecha de extracción (11-jun-2026).
+- Se ve el **pico en 2016/17** y la **caída por la pandemia** en 2020/21.
+- Se comparan **8 modelos**, de los más simples (naive) a Ridge con rezagos.
+- El mejor modelo **no se elige a mano**: gana el de menor error en el backtesting.
+- El intervalo de confianza sale del error real del backtesting.
 
-## 1. El problema
+## Cómo funciona
 
-iPerú, PromPerú, municipalidades y agencias necesitan **anticipar cuánta información turística van a pedir los viajeros** para planificar contenidos, guías y personal. El foro de TripAdvisor Perú funciona como termómetro: cada comentario es una consulta o una respuesta.
+1. **Preparación** (`backend/scripts/preparar_series_turismo.py`): limpieza (duplicados, textos muy cortos o muy largos), conversión de fechas a ventanas anuales y región desde la URL del hilo.
+2. **Modelos** (`models.py`): naive, deriva, media móvil, SES, Holt amortiguado, AR(1), regresión con dummy COVID y Ridge autorregresivo.
+3. **Backtesting** (`service.py`): para cada uno de los 3 últimos años, se entrena con el pasado y se predice ese año.
+4. **Pronóstico**: con el modelo ganador, más un intervalo del 80 %.
 
-**Pregunta:** ¿cuántos comentarios tendrá el foro en las próximas 3 ventanas anuales (2026/27 a 2028/29), en total, por región y por tipo de mensaje?
+## Código para mostrar
 
-## 2. Los datos
-
-- Fuente: **scraping propio** con Selenium (`datos/scraper_completo.py`), con 32 700 mensajes y unos 4 700 hilos.
-- Es el mismo corpus del notebook de *Metodología técnica* (BERTopic + sentimientos), como pidió el docente.
-- **El detalle clave:** TripAdvisor no da la fecha exacta, solo "Hace 7 años". Por eso la unidad de tiempo es una **ventana anual contada hacia atrás desde la fecha de extracción** (11-jun-2026), no el año calendario.
+**"Hace N años" a ventana anual** · `backend/scripts/preparar_series_turismo.py:26` y `:77`
 
 ```python
-# backend/scripts/preparar_series_turismo.py
-m = re.match(r"hace (\d+) años?", f)          # "Hace 7 años" -> N = 7
+m = re.match(r"hace (\d+) años?", f)
+if m:
+    return int(m.group(1)), pd.NaT
 ...
-df["anio_cierre"] = anio_ext - df["N"]          # ventana 2018/19 = jun-2018 a jun-2019
+df["anio_cierre"] = anio_ext - df["N"].astype(int)   # ventana 2018/19 = jun-2018 a jun-2019
 ```
 
-- Los mensajes originales no traen fecha: heredan la antigüedad de la respuesta más antigua de su hilo.
-- La región se saca de la URL del hilo (`...-Cusco_Cusco_Region.html` -> Cusco).
+*Qué resaltar:* el eje de tiempo se reconstruye a partir de fechas relativas.
 
-## 3. Los 8 modelos
-
-Todos en `models.py`. La mayoría trabaja en `log1p` para no predecir valores negativos.
-
-| Modelo | Idea en una línea |
-|---|---|
-| Naive | El próximo año será igual al último |
-| Deriva | Prolonga la pendiente promedio de toda la serie |
-| Media móvil (3) | Promedio de los 3 últimos años |
-| SES | Suavizado exponencial simple (alfa por grilla) |
-| Holt amortiguado | Nivel + tendencia que se va "frenando" (phi < 1) |
-| AR(1) | Cada año depende linealmente del anterior |
-| Regresión con intervención | Tendencia lineal + **dummy COVID** (2020/21) |
-| Ridge autorregresivo | Ridge con los 2 años previos + tiempo |
-
-El fragmento más interesante es la regresión con la dummy de la pandemia:
+**Regresión con dummy de la pandemia** · `backend/app/modules/tourism_forecast/models.py:79`
 
 ```python
-# models.py
-def m_regresion(y, t, h):
-    X = np.column_stack([t, np.isin(t, COVID)])       # tiempo + 1 si fue año COVID
-    reg = LinearRegression().fit(X, _log(y))
-    t_fut = t[-1] + np.arange(1, h + 1)
-    return _exp(reg.predict(np.column_stack([t_fut, np.zeros(h)])))  # futuro sin COVID
+X = np.column_stack([t, np.isin(t, COVID)])        # tiempo + 1 si fue año COVID
+reg = LinearRegression().fit(X, _log(y))
+t_fut = t[-1] + np.arange(1, h + 1)
+return _exp(reg.predict(np.column_stack([t_fut, np.zeros(h)])))   # futuro sin COVID
 ```
 
-## 4. ¿Cómo elige el mejor? Backtesting
+*Qué resaltar:* el modelo "sabe" que 2020/21 fue un año atípico y no lo usa como tendencia.
 
-**Rolling origin**: para cada una de las 3 últimas ventanas, el modelo se entrena solo con el pasado y predice 1 paso. Gana el de **menor MAE**.
+**Backtesting de origen móvil** · `backend/app/modules/tourism_forecast/service.py:62`
 
 ```python
-# service.py
-preds = [pronosticar(m, y[:i], t[:i], 1)[0] for i in range(len(y) - N_TEST, len(y))]
+[pronosticar(m, y[:i], t[:i], 1)[0] for i in range(len(y) - N_TEST, len(y))]
 ```
 
-- **sMAPE**: error porcentual simétrico.
-- **RelMAE** = MAE del modelo / MAE del naive. Si es menor que 1, el modelo le gana a "no hacer nada".
-- **Intervalo al 80 %**: `pronóstico ± 1.2816 · RMSE_backtest · √h`, que se abre con el horizonte.
+*Qué resaltar:* cada modelo solo ve el pasado, igual que en un pronóstico real.
 
-Resultado en la serie total: **Ridge autorregresivo** gana (RelMAE 0.46) y predice unos 78 comentarios para 2026/27.
+**Intervalo del 80 %** · `service.py:106`
 
-## 5. Demo
+```python
+amp = Z_80 * rmse * np.sqrt(np.arange(1, horizonte + 1))   # se abre con el horizonte
+```
 
-1. Abrir el módulo 02: se carga la serie total y el mejor modelo automáticamente.
-2. Señalar el pico 2016/17, la caída por pandemia (franja roja) y la línea punteada del backtesting.
-3. Cambiar la serie a **Cusco** y comentar que el mejor modelo cambia según la serie.
-4. Forzar un modelo malo (Media móvil) y mostrar que su RelMAE es mayor que 1.
+## Resultados
 
-## 6. Limitaciones (para preguntas)
+![Serie de Cusco](../../../../docs/img/expo/02_ejemplo_cusco.jpg)
 
-- Solo 11 puntos por serie: los modelos tienen que ser simples.
-- 2025/26 está incompleta en la práctica (hilos recientes con pocas respuestas), así que la serie cae al final.
-- Los cortes por macrotema y sentimiento del notebook necesitan `resultados_finales.csv` (BERTopic + pysentimiento, en Colab con GPU). Aquí van total, región y tipo de mensaje.
-- El ARIMA con AICc del notebook se reemplazó por un AR(1) para no añadir `statsmodels`.
+*Serie de Cusco: histórico, backtesting (línea punteada), pronóstico con intervalo del 80 % y la ventana de la pandemia en rojo.*
 
-## Archivos
+![Serie total y comparación de modelos](../../../../docs/img/02_series_temporales.png)
 
-| Capa | Archivo |
+| Serie total | Valor |
 |---|---|
-| Preparación de datos | `backend/scripts/preparar_series_turismo.py` -> `backend/data/tourism_forecast/series.json` |
+| Mejor modelo | Ridge autorregresivo |
+| MAE / sMAPE | 114.4 / 51.6 % |
+| RelMAE | 0.46 |
+| Pronóstico 2026/27 | ~78 comentarios |
+
+## Preguntas probables
+
+- **¿Por qué tan pocos puntos?** Las fechas solo tienen precisión anual; con 11 puntos se priorizan modelos simples y se evita el sobreajuste.
+- **¿Qué es RelMAE?** El error del modelo dividido entre el del naive (repetir el último valor). Menor que 1 significa que el modelo aporta.
+- **¿Por qué no ARIMA?** El notebook sí lo usa; en la app se reemplazó por un AR(1) para no añadir otra librería (statsmodels).
+- **¿Y por macrotema o sentimiento?** Están en el notebook (BERTopic + pysentimiento); en la app van total, región y tipo de mensaje.
+
+## Archivos del módulo
+
+| Parte | Archivo |
+|---|---|
+| Preparación de datos | `backend/scripts/preparar_series_turismo.py` |
+| Series generadas | `backend/data/tourism_forecast/series.json` |
 | Modelos | `backend/app/modules/tourism_forecast/models.py` |
 | Backtesting y pronóstico | `backend/app/modules/tourism_forecast/service.py` |
-| API | `GET /status`, `POST /forecast` en `router.py` |
-| Pantalla | `frontend/src/modules/tourism-forecast/index.tsx` (gráfico SVG propio) |
-| Notebook original | `notebooks/Series_Temporales_..._20130037.ipynb` |
+| Notebooks | `notebooks/` (metodología técnica y series temporales) |
+| Datos crudos y scraper | `datos/` |
+| Pantalla | `frontend/src/modules/tourism-forecast/index.tsx` |
