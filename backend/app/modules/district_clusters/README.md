@@ -1,63 +1,53 @@
 # 04 · Clústeres de distritos del Perú (KMeans)
 
-> Guía de exposición: arriba está lo esencial (puntos clave, capturas y código); abajo hay material extra para profundizar o responder preguntas.
+> Ficha de apoyo para exponer: lo principal del módulo, el código que conviene mostrar y respuestas rápidas a posibles preguntas.
 
+**En una frase:** agrupa los 1 874 distritos del Perú según sus carencias de vivienda y servicios básicos, para priorizar dónde invertir primero.
 
-## Lo esencial
+## Datos clave
 
-![Mapa de clústeres](../../../../docs/img/04_mapa.jpg)
-
-**Puntos clave:**
-
-1. **Problema:** decidir dónde invertir primero en agua, saneamiento, energía y conectividad. Agrupamos los 1 874 distritos según 10 carencias del Censo 2017.
-2. **Modelo:** StandardScaler + KMeans con k = 3, elegido comparando silhouette e inercia de k = 2 a 8.
-3. **Resultado:** 3 perfiles con prioridad baja, media y alta. Silhouette 0.315 en prueba y ARI 0.90 en validación cruzada (grupos estables).
-4. **Cierre:** un distrito nuevo se clasifica por el centroide más cercano, y si está muy lejos se marca como atípico.
-
-![Perfiles de los clústeres](../../../../docs/img/expo/04_perfiles_clusters.jpg)
-
-![Ejemplo: evaluar un distrito](../../../../docs/img/expo/04_ejemplo_evaluar.jpg)
-
-*Ejemplo con valores aleatorios: cae en C0, pero con percentil 99 de distancia, así que sale como **caso atípico**.*
-
-**Código para mostrar:**
-
-| Qué | Dónde |
+| | |
 |---|---|
-| Estandarizar | `backend/scripts/entrenar_clusters.py:69` |
-| Barrido de k (justifica k = 3) | `backend/scripts/entrenar_clusters.py:74` |
-| KMeans final | `backend/scripts/entrenar_clusters.py:78` |
-| Clasificar por centroide más cercano | `backend/app/modules/district_clusters/service.py:333` (línea clave `:342`) |
-| Regla de atípico (p95) | `backend/app/modules/district_clusters/service.py:386` |
+| **Problema** | El Estado necesita decidir dónde invertir primero en agua, saneamiento, energía y conectividad |
+| **Dataset** | **Censo Nacional INEI 2017**: **1 874 distritos**, 10 indicadores de carencia (% de hogares) + GeoJSON para el mapa |
+| **Variables** | Sin agua por red, agua no diaria, sin alcantarillado, sin alumbrado, cocina contaminante, sin internet, sin celular, piso de tierra, paredes no nobles, techo precario |
+| **Técnica** | StandardScaler + **KMeans (k = 3)** |
+| **Resultado** | **Silhouette 0.315** en prueba · Davies-Bouldin 1.20 · **ARI 0.90** en validación cruzada |
+| **Salida** | Clúster, prioridad, comparación con el clúster y el promedio nacional, y aviso de distrito atípico |
+| **Quién lo usaría** | MIDIS, MVCS, gobiernos regionales y municipalidades, ONG |
 
----
+## Lo principal a mencionar
 
-## Material extra (para profundizar o responder preguntas)
+- Es **aprendizaje no supervisado**: no hay una respuesta correcta, el modelo encuentra grupos parecidos.
+- Las variables se **estandarizan** para que ninguna domine por su escala.
+- **k = 3** se eligió comparando silhouette e inercia de k = 2 a 8.
+- Resultan 3 perfiles: **prioridad baja, media y alta**.
+- Un distrito nuevo se clasifica por el **centroide más cercano**, y se marca como **atípico** si queda muy lejos.
 
-## 1. El problema
+## Cómo funciona
 
-El Estado tiene que decidir **dónde invertir primero** en agua, desagüe, electricidad y conectividad. El módulo agrupa los **1 874 distritos** del Perú según sus carencias de vivienda y servicios y los pinta en un mapa con su prioridad.
+1. Se estandarizan los 10 indicadores con media y desviación del conjunto de ajuste.
+2. KMeans con k-means++ y 20 inicializaciones forma 3 grupos.
+3. Cada clúster recibe un perfil (sus carencias principales) y una prioridad.
+4. Para un distrito nuevo: se estandariza con los mismos parámetros, se calcula la distancia a cada centroide y se elige el más cercano.
 
-## 2. Las variables
+## Código para mostrar
 
-Porcentaje de hogares del distrito **sin** agua por red, con agua irregular, sin alcantarillado, sin alumbrado, con cocina contaminante, sin internet, sin celular y con piso de tierra, entre otras. Son datos censales y valen de 0 a 100.
-
-## 3. El modelo
-
-1. **Estandarizar** con `StandardScaler`, para que ninguna variable domine por su escala.
-2. **KMeans con k = 3**, k-means++ y 20 inicializaciones.
-3. Se eligió k = 3 comparando silhouette e inercia para varios k.
+**Estandarizar y elegir k** · `backend/scripts/entrenar_clusters.py:69-78`
 
 ```python
-# backend/scripts/entrenar_clusters.py
 scaler = StandardScaler().fit(X[ajuste])
-km = KMeans(K, init="k-means++", n_init=20, random_state=SEED).fit(Z[ajuste])
+Z = scaler.transform(X)
+for k in range(2, 9):                                   # barrido para justificar k = 3
+    km_k = KMeans(k, init="k-means++", n_init=20, random_state=SEED).fit(Z[ajuste])
+km = KMeans(3, init="k-means++", n_init=20, random_state=SEED).fit(Z[ajuste])
 ```
 
-**Clasificar un distrito nuevo** no requiere scikit-learn en la API: se estandariza con la media y la desviación guardadas en JSON y se busca el centroide más cercano.
+*Qué resaltar:* sin estandarizar, las variables con más varianza dominarían las distancias.
+
+**Clasificar un distrito nuevo** · `backend/app/modules/district_clusters/service.py:342` y `:386`
 
 ```python
-# service.py · predict
 z = (x - media) / desviacion
 distancias = np.linalg.norm(centroides - z, axis=1)
 cluster = int(np.argmin(distancias))
@@ -65,7 +55,11 @@ cluster = int(np.argmin(distancias))
 "atipico": distancia > p95,   # más lejos que el 95 % de los distritos de entrenamiento
 ```
 
-## 4. Resultado
+*Qué resaltar:* la API no necesita volver a entrenar; usa los parámetros guardados en JSON.
+
+## Resultados
+
+![Mapa de clústeres por prioridad](../../../../docs/img/04_mapa.jpg)
 
 | Clúster | Perfil | Prioridad |
 |---|---|---|
@@ -73,26 +67,24 @@ cluster = int(np.argmin(distancias))
 | C1 | Vivienda + Conectividad | Media |
 | C2 | Agua + Energía | **Alta** |
 
-Métricas en el conjunto de prueba: **silhouette 0.315**, Davies-Bouldin 1.20. Con validación cruzada el ARI es 0.90, o sea que los grupos son estables.
+![Perfiles de los clústeres](../../../../docs/img/expo/04_perfiles_clusters.jpg)
 
-## 5. Demo
+![Ejemplo de evaluación](../../../../docs/img/expo/04_ejemplo_evaluar.jpg)
 
-1. Mostrar el mapa coloreado por prioridad y pasar el cursor por algunos distritos.
-2. En *Evaluar*, cargar valores de un distrito rural y ver a qué clúster cae y cómo se compara con la media nacional.
-3. Poner valores extremos para que salga el aviso de **atípico**.
+*Ejemplo de evaluación: el distrito cae en C0, pero en el percentil 99 de distancia, así que se marca como **caso atípico**.*
 
-![Evaluar](../../../../docs/img/04_evaluar.jpg)
+## Preguntas probables
 
-## 6. Limitaciones
+- **¿Por qué k = 3?** Por el barrido de silhouette e inercia, y porque 3 niveles de prioridad son fáciles de usar en política pública.
+- **¿Una silhouette de 0.315 no es baja?** Los grupos se solapan porque la pobreza es un continuo; aun así son estables (ARI 0.90).
+- **¿Qué es un distrito atípico?** Uno cuya combinación de carencias no se parece bien a ningún grupo; conviene analizarlo aparte.
+- **¿Está actualizado?** Usa el Censo 2017; hay que actualizarlo con el próximo censo.
 
-- Silhouette de 0.3: los grupos se solapan, porque la pobreza es un continuo y no tres cajas.
-- Depende de datos censales, que no se actualizan cada año.
+## Archivos del módulo
 
-## Archivos
-
-| Capa | Archivo |
+| Parte | Archivo |
 |---|---|
 | Entrenamiento | `backend/scripts/entrenar_clusters.py` |
 | Clasificación y perfiles | `backend/app/modules/district_clusters/service.py` |
-| Datos | `backend/data/district_clusters/` (dataset, perfiles, parámetros, GeoJSON) |
-| Pantalla y mapa | `frontend/src/modules/district-clusters/index.tsx` (d3-geo) |
+| Datos y parámetros | `backend/data/district_clusters/` |
+| Pantalla y mapa | `frontend/src/modules/district-clusters/index.tsx` |

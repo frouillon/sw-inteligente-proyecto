@@ -1,49 +1,41 @@
 # 01 · Tasación Lima (Random Forest)
 
-> Guía de exposición: arriba está lo esencial (puntos clave, capturas y código); abajo hay material extra para profundizar o responder preguntas.
+> Ficha de apoyo para exponer: lo principal del módulo, el código que conviene mostrar y respuestas rápidas a posibles preguntas.
 
+**En una frase:** estima el precio de venta de un inmueble en Lima a partir de sus características, con un Random Forest.
 
-## Lo esencial
+## Datos clave
 
-![Ejemplo: departamento en Miraflores](../../../../docs/img/expo/01_ejemplo_miraflores.jpg)
-
-*Ejemplo: departamento de 95 m² en Miraflores, tasado en **USD 218 661** (17.5 % bajo la mediana del distrito por m²). A la derecha, R² 0.81 e importancia de variables.*
-
-**Puntos clave:**
-
-1. **Problema:** estimar el precio de venta de un inmueble en Lima según distrito, tipo, área, dormitorios, baños, cocheras y antigüedad.
-2. **Modelo:** Random Forest dentro de un `Pipeline` (one-hot + imputación). Se entrena sobre `log(precio)` porque los precios tienen cola larga.
-3. **Resultado:** R² 0.81, MAE ~41 900 USD. El área (0.59) y el distrito (0.21) son lo que más pesa.
-4. **Cierre:** da precio, rango ± MAE y comparación con la mediana del distrito.
-
-**Código para mostrar:**
-
-| Qué | Dónde |
+| | |
 |---|---|
-| Pipeline one-hot + Random Forest | `backend/app/modules/lima_housing/service.py:511` (`build_pipeline`) |
-| Entrenar sobre log del precio | `backend/app/modules/lima_housing/service.py:620` |
-| Predicción y vuelta con `expm1` | `backend/app/modules/lima_housing/service.py:738` |
-| Importancia de variables | `backend/app/modules/lima_housing/service.py:477` |
+| **Problema** | Sin una tasación profesional (cara y lenta), comprador y vendedor no tienen una referencia objetiva del precio |
+| **Dataset** | Muestra sintética calibrada de **800 inmuebles** en **20 distritos**, con precios de referencia por m² de cada distrito (no hay un dataset abierto de ventas en Lima). Split 80/20 |
+| **Variables** | Distrito, tipo de inmueble, área (m²), dormitorios, baños, cocheras y antigüedad |
+| **Técnica** | Random Forest (regresión) dentro de un pipeline de scikit-learn |
+| **Resultado** | **R² 0.81** · MAE ~41 900 USD · MAPE 18.6 % |
+| **Salida** | Precio en USD y soles, precio por m², comparación con la mediana del distrito y rango ± MAE |
+| **Quién lo usaría** | Compradores y vendedores, inmobiliarias, bancos (valor preliminar de una garantía) |
 
----
+## Lo principal a mencionar
 
-## Material extra (para profundizar o responder preguntas)
+- El modelo aprende de las **características del inmueble**, no solo del promedio de la zona.
+- Las variables de texto (distrito, tipo) se convierten a números con **one-hot**.
+- Se entrena sobre el **logaritmo del precio**, porque pocos inmuebles muy caros distorsionarían el error.
+- Lo que más pesa en el precio: **área (0.59)** y **distrito (0.21)**.
+- Se puede reentrenar con un CSV de datos reales sin tocar código.
 
-## 1. El problema
+## Cómo funciona
 
-Comprar o vender un inmueble en Lima sin una referencia de precio es arriesgado. El módulo **estima el precio de venta** de un departamento, casa o dúplex en 20 distritos a partir de sus características.
+1. Se cargan los datos y se limpian los formatos (precios tipo "USD 250,000", áreas, antigüedad).
+2. El pipeline aplica one-hot a las categorías e imputa con la mediana los números faltantes.
+3. El Random Forest se entrena con `log(precio)`.
+4. Al predecir, el resultado se devuelve a dólares con `expm1` y se compara con la mediana del distrito.
 
-## 2. Entradas y salida
+## Código para mostrar
 
-- **Entradas:** distrito, tipo de inmueble, área (m²), dormitorios, baños, cocheras y antigüedad.
-- **Salida:** precio en USD y PEN, precio por m², comparación con la mediana del distrito y un rango de ± MAE.
-
-## 3. El modelo
-
-Un `Pipeline` de scikit-learn: one-hot para las categorías, mediana para los números faltantes y un **Random Forest**.
+**Pipeline: preprocesamiento + Random Forest** · `backend/app/modules/lima_housing/service.py:511`
 
 ```python
-# service.py · build_pipeline
 preprocessor = ColumnTransformer(transformers=[
     ("cat", make_one_hot(), CATEGORICAL_FEATURES),                     # distrito, tipo
     ("num", Pipeline([("imputer", SimpleImputer(strategy="median"))]), NUMERIC_FEATURES),
@@ -52,42 +44,51 @@ regressor = RandomForestRegressor(n_estimators=n_estimators, random_state=42, n_
 return Pipeline(steps=[("prep", preprocessor), ("regressor", regressor)])
 ```
 
-**El truco:** se entrena sobre `log1p(precio)`, porque los precios tienen cola larga (pocos inmuebles carísimos). Al predecir se deshace con `expm1`.
+*Qué resaltar:* todo el preprocesamiento vive dentro del pipeline, así que al predecir los datos se transforman igual que al entrenar.
+
+**Entrenar con logaritmo y volver a dólares** · `service.py:620` y `service.py:738`
 
 ```python
-# service.py · train
-y = np.log1p(target_usd)
+y = np.log1p(target_usd)                                  # entrenamiento
 ...
-y_pred_usd = np.maximum(np.expm1(pipeline.predict(x_test)), 0.0)
+raw_log = float(self.model.predict(row)[0])
+prediction_usd = max(0.0, float(np.expm1(raw_log)))      # predicción en USD
 ```
 
-## 4. Métricas
+*Qué resaltar:* el logaritmo controla la cola larga de precios.
+
+**Importancia de variables** · `service.py:477`
+
+```python
+values = pipeline.named_steps["regressor"].feature_importances_
+```
+
+*Qué resaltar:* el bosque indica qué variables usa más para decidir; se agrupan las columnas one-hot por variable original.
+
+## Resultados
+
+![Ejemplo: departamento en Miraflores](../../../../docs/img/expo/01_ejemplo_miraflores.jpg)
+
+*Departamento de 95 m² en Miraflores (2 dormitorios, 2 baños, 1 cochera, 12 años): **USD 218 661**, un 17.5 % bajo la mediana del distrito por m².*
 
 | Métrica | Valor |
 |---|---|
-| R² | **0.81** |
-| MAE | ~ 41 900 USD |
-| MAPE | ~ 18.6 % |
-| Train / test | 640 / 160 inmuebles (80/20) |
+| R² | 0.81 |
+| MAE | ~41 900 USD |
+| MAPE | 18.6 % |
+| Train / test | 640 / 160 |
 
-La pantalla también muestra la **importancia de variables** del bosque: el área y el distrito pesan más.
+## Preguntas probables
 
-## 5. Demo
+- **¿Por qué Random Forest y no regresión lineal?** El precio no crece en línea recta con el área ni con el distrito; los árboles capturan esas interacciones sin definirlas a mano.
+- **¿Los datos son reales?** Son sintéticos calibrados con precios reales por m². Las métricas miden qué tan bien aprende el modelo, no el error real de mercado.
+- **¿Qué mejorarías?** Datos reales de mercado y variables como piso, vista y acabados.
 
-1. Elegir Miraflores, departamento de 90 m², 2 dormitorios, y pulsar *Estimar*.
-2. Cambiar a San Juan de Lurigancho con los mismos datos y comparar el precio por m².
-3. Opcional: reentrenar con otro número de árboles y ver cómo cambian las métricas.
+## Archivos del módulo
 
-## 6. Limitaciones
-
-- Dataset pequeño (800 filas): los distritos con pocos registros son menos confiables.
-- No considera piso, vista ni acabados.
-
-## Archivos
-
-| Capa | Archivo |
+| Parte | Archivo |
 |---|---|
-| Modelo y limpieza | `backend/app/modules/lima_housing/service.py` |
-| API | `GET /status`, `POST /train`, `POST /predict` |
-| Artefactos | `backend/artifacts/lima_housing/model.joblib`, `metadata.json` |
+| Modelo, limpieza y predicción | `backend/app/modules/lima_housing/service.py` |
+| Endpoints | `backend/app/modules/lima_housing/router.py` (`/status`, `/train`, `/predict`) |
+| Modelo entrenado | `backend/artifacts/lima_housing/model.joblib` |
 | Pantalla | `frontend/src/modules/lima-housing/index.tsx` |

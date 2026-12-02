@@ -53,10 +53,11 @@ Abre **<http://localhost:5173>** y elige un módulo en la barra lateral.
 
 ---
 
-## Guías para la exposición
+## Fichas de apoyo para exponer
 
-Cada módulo tiene un `README.md` con sus **puntos clave**, capturas de un ejemplo y la ubicación
-exacta (archivo:línea) de los fragmentos de código clave, más material extra por si hay preguntas.
+Cada módulo tiene un `README.md` que sirve de **ficha de apoyo para exponer**: datos clave (problema,
+dataset, técnica y resultados), lo principal a mencionar, el código a mostrar con su archivo:línea,
+capturas de un ejemplo y respuestas a posibles preguntas.
 
 La presentación completa está en [`docs/expo/Presentacion_ML-LAB.pptx`](docs/expo/Presentacion_ML-LAB.pptx).
 

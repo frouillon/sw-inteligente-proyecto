@@ -1,100 +1,96 @@
 # 03 · Clasificación de billetes peruanos (MobileNetV2)
 
-> Guía de exposición: arriba está lo esencial (puntos clave, capturas y código); abajo hay material extra para profundizar o responder preguntas.
+> Ficha de apoyo para exponer: lo principal del módulo, el código que conviene mostrar y respuestas rápidas a posibles preguntas.
 
+**En una frase:** reconoce por foto la denominación, el lado y la serie de un billete peruano con una red convolucional preentrenada (transfer learning).
 
-## Lo esencial
+## Datos clave
 
-![Métricas del modelo](../../../../docs/img/03_metricas.jpg)
-
-*Pestaña de métricas: accuracy y matriz de confusión en 372 imágenes de prueba.*
-
-**Puntos clave:**
-
-1. **Problema:** reconocer un billete peruano por foto (denominación, lado y serie), útil para personas con discapacidad visual y cajeros.
-2. **Modelo:** transfer learning con MobileNetV2 preentrenada en ImageNet. Primero se entrena solo la cabeza (16 clases) y después se hace fine-tuning de las últimas capas.
-3. **Resultado:** 89.8 % de accuracy y macro F1 0.897. Casi todos los errores son entre lados del mismo billete.
-4. **Cierre:** devuelve top 5 y avisa con baja confianza si la probabilidad es menor que 0.80.
-
-![Pantalla de clasificación](../../../../docs/img/03_clasificar.jpg)
-
-**Código para mostrar:**
-
-| Qué | Dónde |
+| | |
 |---|---|
-| Base MobileNetV2 congelada | `backend/scripts/entrenar_billetes.py:107` |
-| Rescaling a [-1, 1] + cabeza Dense 16 | `backend/scripts/entrenar_billetes.py:113` a `:117` |
-| Fine-tuning (descongelar sin BatchNorm) | `backend/scripts/entrenar_billetes.py:125` |
-| Nombre de clase -> denominación, lado, serie | `backend/app/modules/image_classification/service.py:22` |
-| Predicción top 5 + baja confianza | `backend/app/modules/image_classification/service.py:105` y `:133` |
+| **Problema** | Reconocer billetes de forma automática ayuda a personas con discapacidad visual, cajeros, casas de cambio y máquinas de cobro |
+| **Dataset** | **Peruvian Banknotes** (Caytuiro-Silva, 2023, Mendeley Data): **9 053 imágenes** |
+| **Clases** | **16** = 4 denominaciones (10, 20, 50, 100) × 2 lados (anverso, reverso) × 2 series (antigua, nueva) |
+| **Técnica** | CNN **MobileNetV2** preentrenada en ImageNet + transfer learning en 2 fases |
+| **Resultado** | **Accuracy 89.8 %** · macro F1 0.897 (372 imágenes de prueba) |
+| **Salida** | Clase ganadora, top 5 de probabilidades y aviso de baja confianza (< 0.80) |
 
-> Las capturas de este módulo son del manual de usuario y en el menú todavía dice "Portafolio OECE" en el 02. Si quieres una con un billete clasificado, sácala con una foto propia.
+## Lo principal a mencionar
 
----
+- No se entrena una red desde cero: se **reutiliza MobileNetV2**, que ya sabe reconocer bordes, texturas y formas.
+- **Fase 1:** base congelada, solo se entrena la cabeza de 16 clases. **Fase 2:** fine-tuning de las últimas capas.
+- El **aumento de datos** (giros, zoom, brillo, contraste) va dentro del modelo.
+- Los errores se dan casi siempre **entre lados del mismo billete**, no entre denominaciones.
+- Si la confianza es baja, el sistema **lo avisa** en vez de ocultarlo.
 
-## Material extra (para profundizar o responder preguntas)
+## Cómo funciona
 
-## 1. El problema
+1. La imagen se redimensiona a 224×224.
+2. Se escala a [-1, 1], que es lo que espera MobileNetV2.
+3. MobileNetV2 extrae características y la cabeza (Global Average Pooling, Dropout 0.3, Dense 16 softmax) clasifica.
+4. Se devuelven las 5 clases más probables; el nombre de la clase se separa en denominación, lado y serie.
 
-Reconocer billetes de forma automática ayuda a personas con discapacidad visual, a cajeros y a máquinas de cobro. El módulo identifica la **denominación** (10, 20, 50, 100), el **lado** (anverso o reverso) y la **serie** (antigua o nueva) a partir de una foto.
+## Código para mostrar
 
-## 2. Las clases
-
-4 denominaciones × 2 lados × 2 series = **16 clases**. El nombre de cada clase ya trae la información:
-
-```python
-# service.py
-CLASS_PATTERN = re.compile(r"^billete(\d+)_(anverso|reverso)_(antiguo|nuevo)$")
-# "billete50_reverso_nuevo" -> {denomination: 50, side: "reverso", series: "nueva"}
-```
-
-## 3. El modelo: transfer learning
-
-En vez de entrenar una CNN desde cero (harían falta miles de fotos), se reutiliza **MobileNetV2 preentrenada en ImageNet** y solo se entrena una cabeza nueva.
+**Base preentrenada + cabeza nueva** · `backend/scripts/entrenar_billetes.py:107-117`
 
 ```python
-# backend/scripts/entrenar_billetes.py
-base = keras.applications.MobileNetV2(input_shape=(224, 224, 3), include_top=False, weights="imagenet")
-base.trainable = False                                  # fase 1: base congelada
-x = layers.Rescaling(1 / 127.5, offset=-1)(x)           # [0,255] -> [-1,1], lo que espera MobileNetV2
-...
+base = keras.applications.MobileNetV2(input_shape=(224, 224, 3), include_top=False,
+                                      weights="imagenet")
+base.trainable = False                              # fase 1: base congelada
+x = layers.Rescaling(1 / 127.5, offset=-1)(x)       # [0,255] -> [-1,1]
+x = base(x, training=False)
+x = layers.GlobalAveragePooling2D()(x)
+x = layers.Dropout(0.3)(x)
 outputs = layers.Dense(num_classes, activation="softmax")(x)
 ```
 
-- **Fase 1:** solo entrena la cabeza (GlobalAveragePooling, Dropout 0.3, Dense 16).
-- **Fase 2 (fine-tuning):** se descongelan las últimas capas de la base, excepto BatchNormalization.
-- **Aumento de datos** dentro del modelo: giros, zoom, brillo y contraste. En inferencia se apaga con `training=False`.
+*Qué resaltar:* `include_top=False` quita la clasificación original de ImageNet y se reemplaza por una de 16 clases.
 
-## 4. Métricas
+**Fine-tuning** · `backend/scripts/entrenar_billetes.py:125`
+
+```python
+base.trainable = True
+for i, layer in enumerate(base.layers):
+    layer.trainable = i >= start and not isinstance(layer, layers.BatchNormalization)
+```
+
+*Qué resaltar:* solo se ajustan las capas finales y se dejan quietas las BatchNormalization para no desestabilizar el modelo.
+
+**Del nombre de clase a la respuesta** · `backend/app/modules/image_classification/service.py:22` y `:133`
+
+```python
+CLASS_PATTERN = re.compile(r"^billete(\d+)_(anverso|reverso)_(antiguo|nuevo)$")
+...
+"low_confidence": best["probability"] < CONFIDENCE_THRESHOLD,   # 0.80
+```
+
+## Resultados
+
+![Métricas y matriz de confusión](../../../../docs/img/03_metricas.jpg)
+
+*Matriz de confusión en 372 imágenes de prueba: la diagonal concentra los aciertos.*
 
 | Métrica | Valor |
 |---|---|
-| Accuracy (test) | **89.8 %** |
+| Accuracy | 89.8 % |
 | Macro F1 | 0.897 |
 | Imágenes de prueba | 372 |
 
-La pantalla muestra la **matriz de confusión**: los errores típicos son entre lados del mismo billete, no entre denominaciones.
+![Pantalla de clasificación](../../../../docs/img/03_clasificar.jpg)
 
-## 5. Demo
+## Preguntas probables
 
-1. Subir la foto de un billete y mostrar el top 5 de probabilidades.
-2. Subir una foto borrosa o de lado: aparece el aviso de **baja confianza** (umbral 0.80).
+- **¿Por qué transfer learning?** Con unas 9 000 imágenes no alcanza para entrenar una CNN desde cero; reutilizar ImageNet da buena precisión con pocos datos.
+- **¿Por qué MobileNetV2?** Es liviana y rápida, corre en CPU y sirve para móviles.
+- **¿Detecta billetes falsos?** No, solo reconoce denominación, lado y serie.
+- **¿Cuándo falla?** Con fotos borrosas, reflejos o mucho fondo; por eso existe el aviso de baja confianza.
 
-```python
-# service.py
-"low_confidence": best["probability"] < CONFIDENCE_THRESHOLD,
-```
+## Archivos del módulo
 
-## 6. Limitaciones
-
-- Solo billetes peruanos de 10 a 100 soles; no detecta falsificaciones.
-- Fotos con mucho fondo o reflejos bajan la confianza.
-
-## Archivos
-
-| Capa | Archivo |
+| Parte | Archivo |
 |---|---|
 | Entrenamiento | `backend/scripts/entrenar_billetes.py` |
 | Inferencia | `backend/app/modules/image_classification/service.py` |
-| Artefactos | `backend/artifacts/image_classification/` (modelo `.keras`, clases, métricas) |
+| Modelo y métricas | `backend/artifacts/image_classification/` |
 | Pantalla | `frontend/src/modules/image-classification/index.tsx` |
