@@ -6,14 +6,13 @@
 ## Resumen
 
 ML-LAB es una aplicación web modular que integra cinco componentes de inteligencia artificial,
-cada uno orientado a un problema real del Perú: tasación inmobiliaria en Lima, selección de
-licitaciones públicas, reconocimiento de billetes, focalización territorial de carencias de
+cada uno orientado a un problema real del Perú: tasación inmobiliaria en Lima, pronóstico de la
+demanda de información turística, reconocimiento de billetes, focalización territorial de carencias de
 vivienda y resumen automático de textos. Los cinco comparten una misma arquitectura: una API
 FastAPI que expone cada modelo como un servicio independiente y una interfaz React que los
 presenta en un único laboratorio. El sistema combina técnicas de aprendizaje supervisado
 (regresión y clasificación), no supervisado (clustering), aprendizaje profundo (redes
-convolucionales y transformers) e inteligencia computacional (lógica difusa y algoritmos
-genéticos).
+convolucionales y transformers) y pronóstico con series temporales.
 
 ---
 
@@ -24,7 +23,7 @@ genéticos).
 | Funcionalidad | Descripción |
 |---------------|-------------|
 | Laboratorio modular | Barra lateral con los cinco módulos; cada uno se abre sin recargar la página |
-| API REST documentada | Cada módulo expone `GET /status` y una o más acciones (`predict`, `train`, `optimize`, `summarize`); documentación OpenAPI automática en `/docs` |
+| API REST documentada | Cada módulo expone `GET /status` y una o más acciones (`predict`, `train`, `forecast`, `summarize`); documentación OpenAPI automática en `/docs` |
 | Validación de entradas | Todas las peticiones se validan con esquemas Pydantic (tipos, rangos y coherencia) y devuelven mensajes de error en español |
 | Carga de modelos al iniciar | Los modelos entrenados se cargan una sola vez al arrancar la API; el módulo 05 se carga de forma diferida al primer uso |
 | Extensibilidad | Agregar un módulo requiere una carpeta en el backend, una en el frontend y una línea en el registro de módulos |
@@ -40,22 +39,18 @@ genéticos).
   de precio («USD 250,000», «S/ 900 000»), área y antigüedad.
 - Endpoints: `GET /status`, `POST /train`, `POST /predict`.
 
-### 1.3 Módulo 02 · Portafolio inteligente de concursos públicos (OECE)
+### 1.3 Módulo 02 · Pronóstico de demanda turística (series temporales)
 
-- **Ficha técnica de la empresa**: rubro (palabras clave), categorías (bienes, servicios, obras),
-  capacidad financiera, presupuesto de postulaciones, experiencia, personal, capacidad operativa
-  y cobertura geográfica. Incluye tres empresas simuladas.
-- **Filtro determinístico** de los concursos vigentes del OECE con un **embudo** que explica cada
-  descarte (estado, categoría, contratación directa, monto, rubro, cobertura).
-- **Sistema difuso #1 (compatibilidad)**: puntúa de 0 a 100 cada concurso factible con 6
-  variables y 16 reglas, e informa la regla dominante.
-- **Algoritmo genético** que elige la combinación de concursos (portafolio) a postular.
-- **Sistema difuso #2 (riesgo del portafolio)**: evalúa cada combinación según cantidad de
-  licitaciones, capital comprometido, personal requerido y choque de fechas; su salida entra al
-  fitness del AG.
-- **Validación del AG** frente a búsqueda exhaustiva, **barrido de λ** (aversión al riesgo),
-  curva de riesgo por número de licitaciones y **explicación en lenguaje natural**.
-- Endpoints: `GET /status`, `POST /optimize`.
+- **Series anuales** del foro TripAdvisor Perú: total, por región de destino (Cusco, Lima, Perú
+  general, Piura, Ica, Arequipa, Puno, etc.) y por tipo de mensaje (consultas y respuestas).
+- **Eje temporal reconstruido**: las fechas «Hace N años» se convierten en ventanas anuales
+  contadas hacia atrás desde la fecha de extracción estimada (11-jun-2026).
+- **8 modelos**: naive, deriva, media móvil, SES, Holt amortiguado, AR(1), regresión con dummy de
+  pandemia y Ridge autorregresivo.
+- **Backtesting de origen móvil** en las 3 últimas ventanas (MAE, RMSE, sMAPE, RelMAE) y
+  **selección automática** del mejor modelo por serie.
+- **Pronóstico a 1-5 ventanas** con intervalo del 80 % y lectura de tendencia.
+- Endpoints: `GET /status`, `POST /forecast`.
 
 ### 1.4 Módulo 03 · Clasificación de billetes peruanos
 
@@ -108,18 +103,18 @@ interna (router → schemas → service → modelo).
 ┌───────────────────────────────────────────▼─────────── CAPA DE SERVICIOS (FastAPI) ───────┐
 │  app/main.py: CORS, ciclo de vida (carga de modelos), /api/health, registro de routers    │
 │  ┌──────────┬───────────────┬───────────────┬────────────────┬──────────────────┐        │
-│  │ 01 lima_ │ 02 tender_    │ 03 image_     │ 04 district_   │ 05 text_         │ router │
-│  │ housing  │ portfolio     │ classification│ clusters       │ summarization    │ schemas│
+│  │ 01 lima_ │ 02 tourism_   │ 03 image_     │ 04 district_   │ 05 text_         │ router │
+│  │ housing  │ forecast      │ classification│ clusters       │ summarization    │ schemas│
 │  └────┬─────┴──────┬────────┴──────┬────────┴───────┬────────┴────────┬─────────┘ service│
 └───────┼────────────┼───────────────┼────────────────┼─────────────────┼──────────────────┘
 ┌───────▼────────────▼───────────────▼────────────────▼─────────────────▼── CAPA DE IA ─────┐
-│ Random Forest │ Filtro → Difuso#1 → │ CNN MobileNetV2 │ StandardScaler + │ mT5 XLSum      │
-│ (scikit-learn)│ AG ⇄ Difuso#2       │ (TensorFlow)    │ KMeans (k = 3)   │ (PyTorch / HF) │
+│ Random Forest │ 8 modelos de series │ CNN MobileNetV2 │ StandardScaler + │ mT5 XLSum      │
+│ (scikit-learn)│ + backtesting       │ (TensorFlow)    │ KMeans (k = 3)   │ (PyTorch / HF) │
 └───────┬───────┴──────────┬──────────┴────────┬────────┴────────┬─────────┴───────┬────────┘
 ┌───────▼──────────────────▼───────────────────▼─────────────────▼─────────────────▼────────┐
 │ CAPA DE DATOS Y ARTEFACTOS                                                                │
-│ model.joblib · metadata.json │ parquet OECE (OCDS) │ .keras · métricas │ CSV + GeoJSON +   │
-│ CSV (opcional)               │ API OECE (opcional) │ particiones       │ parámetros JSON   │
+│ model.joblib · metadata.json │ series.json (foro)  │ .keras · métricas │ CSV + GeoJSON +   │
+│ CSV (opcional)               │ Excel TripAdvisor   │ particiones       │ parámetros JSON   │
 │                                                                        │ caché Hugging Face│
 └───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -160,24 +155,16 @@ partición 80/20 con R² = 0.81, MAE = 41 909 USD, MAPE = 18.6 % (sobre la muest
 *Componentes auxiliares:* detector de columnas y limpiador de formatos para CSV reales;
 generador de muestra sintética calibrada con precios de referencia por m² de 20 distritos.
 
-**Módulo 02 — Sistema híbrido difuso-evolutivo.**
-1. *Adaptador OECE:* normaliza procesos en formato OCDS (descarga masiva o API en vivo) a una
-   tabla única; estima la fecha de cierre y, para montos reservados, usa la mediana histórica de
-   procesos adjudicados del mismo método y categoría.
-2. *Filtro duro:* restricciones no graduales (estado, categoría, monto vs. capacidad, rubro,
-   cobertura).
-3. *Sistema difuso #1 (Mamdani):* 6 entradas (ratio monto/capacidad, experiencia relativa, días
-   al cierre, afinidad textual, personal relativo, ubicación) con funciones triangulares y de
-   hombro, 16 reglas, AND = mínimo, agregación por máximo y defuzzificación por centroide → 0-100.
-4. *Algoritmo genético:* cromosoma binario (postular o no a cada uno de los Top-N candidatos),
-   selección por torneo, cruce uniforme, mutación bit a bit, elitismo, operador de reparación
-   (tope de 2 × capacidad operativa y presupuesto) y parada por paciencia.
-5. *Sistema difuso #2 (riesgo):* 4 entradas del portafolio completo (cantidad / capacidad,
-   capital, personal, choque de cierres) y una base de reglas en matriz donde la cantidad de
-   licitaciones es el eje principal; el término EXCESIVA lleva el riesgo a CRÍTICO.
-6. *Fitness:* `F = Σ compatibilidad · (1 − Riesgo/100)^λ` (o `Σ s − λ·R`).
-   Con las tres empresas de ejemplo el AG alcanza el mismo fitness que la búsqueda exhaustiva
-   evaluando entre el 4 % y el 38 % de las combinaciones posibles.
+**Módulo 02. Series temporales de demanda turística.**
+1. *Preparación* (`scripts/preparar_series_turismo.py`): quita duplicados y textos de 5 palabras
+   o menos y de más de 1000, convierte «Hace N años» y fechas exactas en ventanas anuales y asigna
+   a los mensajes originales la antigüedad de la respuesta más antigua de su hilo. La región sale
+   de la URL del hilo. Resultado: 13 series de 11 puntos (2015/16 a 2025/26).
+2. *Modelos* (`models.py`): casi todos en escala `log1p`; SES y Holt se ajustan por grilla
+   minimizando el SSE; la regresión incluye una dummy de la ventana COVID (2020/21).
+3. *Backtesting*: predicción a 1 paso con origen móvil en las 3 últimas ventanas; gana el menor MAE.
+4. *Intervalo*: `ŷ ± 1.2816 · RMSE_backtest · √h`.
+   En la serie total gana Ridge autorregresivo (RelMAE 0.46 frente al naive).
 
 **Módulo 03 — Red convolucional con transfer learning.**
 *Arquitectura:* entrada RGB 224×224 → aumento de datos (rotación ±10°, traslación 5 %, zoom 10 %,
@@ -212,29 +199,29 @@ ROUGE-L contra una referencia opcional.
 | Módulo | Artefactos | Origen |
 |--------|-----------|--------|
 | 01 | `model.joblib`, `metadata.json`; CSV opcional | Muestra sintética calibrada (o CSV del usuario) |
-| 02 | `muestra_respaldo.parquet` (12 825 procesos) | Datos abiertos del OECE / SEACE (OCDS, 2026) |
+| 02 | `series.json` (13 series anuales) | Foro TripAdvisor Perú, scraping propio (32 700 mensajes, 2026) |
 | 03 | modelo `.keras`, `class_names.json`, `metrics.json`, `particiones.csv` | Mendeley Data, DOI 10.17632/22jmt8xhpn.1 |
 | 04 | dataset de distritos, perfiles, `parametros_modelo.json`, GeoJSON | Censo Nacional INEI 2017 |
 | 05 | caché de Hugging Face (~2.3 GB) | `csebuetnlp/mT5_multilingual_XLSum` |
 
 Los scripts de `backend/scripts/` permiten **reproducir** los modelos: reentrenamiento de la CNN
 (arquitectura idéntica a la publicada), reentrenamiento del KMeans (99.4 % de coincidencia con el
-modelo publicado) y descarga completa de los datos del OECE.
+modelo publicado) y reconstrucción de las series del foro desde el Excel scrapeado.
 
 ### 2.3 Decisiones de diseño
 
 1. **Un servicio por modelo, una sola API.** Facilita el trabajo en paralelo del equipo (cada
    integrante es dueño de su carpeta) sin el costo de operar microservicios.
 2. **Carga única de modelos.** Los artefactos se cargan al iniciar; la inferencia responde en
-   milisegundos (módulos 01, 03, 04) o segundos (02, 05).
+   milisegundos (módulos 01, 02, 03, 04) o segundos (05).
 3. **El preprocesamiento vive con el modelo.** En el módulo 03 la normalización y el aumento van
    dentro del grafo Keras; en el 04 los parámetros del escalador se guardan junto a los
    centroides. Así la inferencia no puede desalinearse del entrenamiento.
 4. **Explicabilidad.** Cada módulo devuelve, además de la predicción, información para
-   interpretarla: importancia de variables (01), reglas difusas activadas y explicación (02),
+   interpretarla: importancia de variables (01), backtesting de 8 modelos e intervalo del 80 % (02),
    top 5 y confianza (03), comparación con el clúster y atipicidad (04), ROUGE (05).
-5. **La IA generativa no decide en el módulo 02.** Las decisiones las toman reglas difusas y un
-   AG auditables; el texto explicativo se genera a partir de esos cálculos.
+5. **El modelo se elige con datos, no a mano.** En el módulo 02 cada serie usa el modelo con
+   menor MAE en un backtesting de origen móvil, y el intervalo sale del error de ese backtesting.
 
 ---
 
@@ -243,9 +230,9 @@ modelo publicado) y descarga completa de los datos del OECE.
 | Población | Módulos | Uso concreto |
 |-----------|---------|--------------|
 | **Ciudadanos** | 01, 03, 05 | Estimar si el precio de un departamento es razonable antes de comprar o vender; verificar la denominación y serie de un billete (útil para personas con discapacidad visual, adultos mayores y turistas); resumir noticias o documentos largos |
-| **Empresas (MYPE y medianas)** | 02, 01, 05 | Proveedores del Estado que deben decidir a qué licitaciones postular sin exceder su capacidad financiera ni de personal; inmobiliarias y corredores que necesitan una tasación rápida de referencia; áreas legales o comerciales que resumen bases e informes |
+| **Empresas (MYPE y medianas)** | 02, 01, 05 | Agencias de viaje y operadores turísticos que planifican personal y contenidos según la demanda esperada por destino; inmobiliarias y corredores que necesitan una tasación rápida de referencia; áreas legales o comerciales que resumen bases e informes |
 | **Instituciones financieras** | 01, 03 | Bancos y cajas para una valoración preliminar de garantías hipotecarias; cajeros, casas de cambio y comercios para el reconocimiento automático de billetes |
-| **Gobierno** | 04, 02 | MIDIS, MVCS, gobiernos regionales y municipalidades para focalizar programas de agua, saneamiento, electrificación y vivienda por clúster y prioridad; entidades de control para analizar la oferta de concursos |
+| **Gobierno** | 04, 02 | MIDIS, MVCS, gobiernos regionales y municipalidades para focalizar programas de agua, saneamiento, electrificación y vivienda por clúster y prioridad; PromPerú, iPerú y DIRCETUR para anticipar la demanda de información turística por región |
 | **Instituciones académicas** | todos | Material didáctico que muestra cinco familias de técnicas de IA sobre datos peruanos, con sus métricas y su explicación |
 | **ONG y cooperación** | 04, 05 | Priorizar intervenciones territoriales y resumir informes técnicos |
 
@@ -256,7 +243,7 @@ modelo publicado) y descarga completa de los datos del OECE.
 | Necesidad | Alternativas existentes | Ventajas de ML-LAB |
 |-----------|------------------------|--------------------|
 | Tasación de inmuebles | Portales inmobiliarios (precios promedio por zona), tasación profesional (costosa y lenta), hojas de cálculo | Predicción individual por características en milisegundos; rango de error explícito y comparación con la mediana del distrito; importancia de variables; reentrenable con datos propios sin programar |
-| Búsqueda de licitaciones | Buscador del SEACE y servicios de alertas por palabra clave | No solo **encuentra** concursos: los **puntúa** según el perfil de la empresa y **optimiza el portafolio completo**, considerando que varios concursos seguros por separado pueden ser riesgosos juntos (capital, personal y fechas). Cada recomendación es explicable (reglas activadas, embudo de descartes) |
+| Demanda de información turística | Estadísticas de llegadas (MINCETUR), Google Trends, reportes manuales | Usa la voz directa de los viajeros (foro), pronostica por región, compara 8 modelos con backtesting y da un intervalo de confianza; se actualiza volviendo a correr el scraper |
 | Reconocimiento de billetes | Inspección visual manual, máquinas contadoras/validadoras de hardware dedicado, apps genéricas de reconocimiento de imágenes | Específico para billetes peruanos (incluye serie antigua y nueva y ambos lados); funciona con una foto de un teléfono o cámara común; informa confianza y top 5 y advierte cuando la foto es dudosa; corre localmente en CPU |
 | Focalización territorial | Mapas de pobreza y tabulados del INEI, sistemas de consulta censal | Agrupa automáticamente distritos con **perfiles de carencia similares** (no solo un índice), propone prioridades por clúster, detecta distritos atípicos y clasifica distritos nuevos o actualizados sin rehacer el análisis |
 | Resumen de textos | Resumidores extractivos en línea, asistentes de IA en la nube | Resumen **abstractivo** en español con un modelo abierto que puede ejecutarse **en local**, sin enviar documentos sensibles a terceros ni pagar por uso; parámetros ajustables y evaluación ROUGE integrada |
@@ -269,15 +256,16 @@ modelo publicado) y descarga completa de los datos del OECE.
 - **Módulo 01:** se entrena con una muestra sintética calibrada porque no se encontró un dataset
   abierto de precios de **venta** en Lima con las variables necesarias; sus métricas no miden el
   error real de mercado. Basta con colocar un CSV real para reentrenarlo.
-- **Módulo 02:** personal requerido, duración y fecha de cierre de cada concurso se **estiman**
-  (los datos abiertos no los traen); la recomendación no reemplaza la lectura de las bases.
+- **Módulo 02:** solo 11 puntos anuales por serie, fechas relativas («Hace N años») y una última
+  ventana con pocos mensajes; los cortes por macrotema y sentimiento del notebook requieren la
+  salida de BERTopic, que no se incluye en la app.
 - **Módulo 03:** reconoce denominación, lado y serie; **no verifica autenticidad** (billetes falsos).
 - **Módulo 04:** usa el Censo 2017; debe actualizarse con el próximo censo.
 - **Módulo 05:** el modelo pesa ~2.3 GB y en CPU tarda varios segundos por fragmento. Como todo
   modelo abstractivo, puede **alucinar** datos que no están en el texto (en la prueba con el texto
   de ejemplo agregó una universidad que no se menciona), por lo que el resumen debe revisarse.
 - **Trabajo futuro:** despliegue con contenedores, autenticación de usuarios, datos reales para
-  el módulo 01, actualización automática diaria de concursos del OECE y uso de GPU.
+  el módulo 01, scraping periódico del foro para el módulo 02 y uso de GPU.
 
 ## Referencias
 
@@ -285,5 +273,5 @@ modelo publicado) y descarga completa de los datos del OECE.
 - Hasan, T. et al. (2021). *XL-Sum: Large-Scale Multilingual Abstractive Summarization for 44 Languages*. Findings of ACL.
 - Sandler, M. et al. (2018). *MobileNetV2: Inverted Residuals and Linear Bottlenecks*. CVPR.
 - INEI (2018). *Censos Nacionales 2017: XII de Población, VII de Vivienda y III de Comunidades Indígenas*.
-- OECE. *Contrataciones Abiertas — datos en estándar OCDS*. <https://contratacionesabiertas.oece.gob.pe>
+- Hyndman, R. J. y Athanasopoulos, G. (2021). *Forecasting: Principles and Practice* (3.ª ed.). OTexts.
 - Breiman, L. (2001). *Random Forests*. Machine Learning, 45(1).

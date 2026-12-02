@@ -1,10 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Banknote, Building2, FileText, Gavel, MapPinned } from "lucide-react";
+import { Banknote, Building2, FileText, LineChart, MapPinned } from "lucide-react";
 import DistrictClusters from "../modules/district-clusters";
 import ImageClassification from "../modules/image-classification";
 import LimaHousing from "../modules/lima-housing";
-import TenderPortfolio from "../modules/tender-portfolio";
+import TourismForecast from "../modules/tourism-forecast";
 import TextSummarization from "../modules/text-summarization";
 
 export type ModuleBadge = "READY" | "SLOT";
@@ -30,11 +30,11 @@ export const modules: LabModule[] = [
     Component: () => <LimaHousing />,
   },
   {
-    id: "tender-portfolio",
-    label: "02 · Portafolio de concursos OECE",
+    id: "tourism-forecast",
+    label: "02 · Demanda turística (series)",
     badge: "READY",
-    icon: Gavel,
-    Component: () => <TenderPortfolio />,
+    icon: LineChart,
+    Component: () => <TourismForecast />,
   },
   {
     id: "image-classification",

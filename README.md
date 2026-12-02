@@ -14,7 +14,7 @@ Proyecto final del curso **Software Inteligente** de la Universidad Nacional May
 | # | Módulo | ¿Qué problema resuelve? | Técnica de IA |
 |---|--------|-------------------------|---------------|
 | 01 | **Tasación Lima** | Estima el precio de venta de un departamento, casa o dúplex en 20 distritos de Lima | Random Forest (regresión) |
-| 02 | **Portafolio de concursos OECE** | Recomienda a una empresa a qué licitaciones del Estado postular sin pasarse de su capacidad | Lógica difusa + algoritmo genético |
+| 02 | **Demanda turística (series temporales)** | Pronostica cuántas consultas tendrá el foro TripAdvisor Perú en los próximos años, en total y por región | 8 modelos de series + backtesting |
 | 03 | **Clasificación de billetes** | Reconoce la denominación, el lado y la serie de un billete peruano a partir de una foto | Red convolucional (MobileNetV2) |
 | 04 | **Clústeres de distritos** | Agrupa los 1 874 distritos del Perú según sus carencias de vivienda y servicios, en un mapa | KMeans (k = 3) |
 | 05 | **Resumen abstractivo** | Resume textos largos en español con sus propias palabras | Transformer mT5 (XLSum) |
@@ -53,6 +53,23 @@ Abre **<http://localhost:5173>** y elige un módulo en la barra lateral.
 
 ---
 
+## Guías para la exposición
+
+Cada módulo tiene un `README.md` pensado para exponerlo en unos 5 minutos: el problema, los
+fragmentos de código clave, las métricas, una demo sugerida y un guion con tiempos.
+
+| Módulo | Guía |
+|--------|------|
+| 01 · Tasación Lima | [backend/app/modules/lima_housing/README.md](backend/app/modules/lima_housing/README.md) |
+| 02 · Demanda turística | [backend/app/modules/tourism_forecast/README.md](backend/app/modules/tourism_forecast/README.md) |
+| 03 · Billetes | [backend/app/modules/image_classification/README.md](backend/app/modules/image_classification/README.md) |
+| 04 · Clústeres | [backend/app/modules/district_clusters/README.md](backend/app/modules/district_clusters/README.md) |
+| 05 · Resumen | [backend/app/modules/text_summarization/README.md](backend/app/modules/text_summarization/README.md) |
+
+Tip: puedes abrir un módulo directo con `http://localhost:5173/#<id>`, por ejemplo `#tourism-forecast`.
+
+---
+
 ## Documentación
 
 | Documento | Para qué sirve | Markdown | Word / PDF |
@@ -77,7 +94,7 @@ Con el backend encendido, la documentación interactiva de la API está en
  API FastAPI (:8000) ── app/main.py registra un router por módulo
    │
    ├─ 01 lima_housing          → Random Forest        (scikit-learn)
-   ├─ 02 tender_portfolio      → difuso + AG          (numpy)
+   ├─ 02 tourism_forecast      → series temporales    (numpy / scikit-learn)
    ├─ 03 image_classification  → MobileNetV2          (TensorFlow)
    ├─ 04 district_clusters     → KMeans               (scikit-learn)
    └─ 05 text_summarization    → mT5 XLSum            (PyTorch / Hugging Face)
@@ -106,7 +123,7 @@ Los modelos se cargan **una sola vez** al iniciar la API, así que las prediccio
 │   │   ├── main.py                      # crea la API y registra los 5 módulos
 │   │   └── modules/
 │   │       ├── lima_housing/            # 01
-│   │       ├── tender_portfolio/        # 02 (core/ = motor difuso y algoritmo genético)
+│   │       ├── tourism_forecast/        # 02 (models.py = los 8 modelos de series)
 │   │       ├── image_classification/    # 03
 │   │       ├── district_clusters/       # 04
 │   │       └── text_summarization/      # 05
@@ -114,6 +131,8 @@ Los modelos se cargan **una sola vez** al iniciar la API, así que las prediccio
 │   ├── data/                            # datasets (01, 02 y 04)
 │   ├── scripts/                         # reentrenamiento y descarga de datos
 │   └── requirements.txt
+├── notebooks/                           # notebooks del módulo 02 (metodología y series)
+├── datos/                               # foro TripAdvisor scrapeado + scraper
 ├── frontend/
 │   └── src/
 │       ├── App.tsx                      # barra lateral + módulo activo
@@ -135,7 +154,7 @@ Los modelos se cargan **una sola vez** al iniciar la API, así que las prediccio
 | Módulo | Datos | ¿Viene en el repo? |
 |--------|-------|--------------------|
 | 01 | Muestra **sintética** calibrada de 800 inmuebles, porque no hay un dataset abierto de ventas en Lima. Puedes usar un CSV real siguiendo [este formato](backend/data/lima_housing/README.md) | ✅ modelo entrenado |
-| 02 | Datos abiertos del **OECE / SEACE**, en formato OCDS (muestra de 12 825 procesos) | ✅ |
+| 02 | **Foro TripAdvisor Perú** (scraping propio, 32 700 mensajes) resumido en `backend/data/tourism_forecast/series.json` | ✅ |
 | 03 | [Peruvian Banknotes](https://data.mendeley.com/datasets/22jmt8xhpn/1), Mendeley Data (9 053 imágenes, 16 clases) | ✅ modelo entrenado (sin las imágenes) |
 | 04 | **Censo INEI 2017**: 10 indicadores de carencia por distrito, más el GeoJSON del mapa | ✅ |
 | 05 | Modelo preentrenado `csebuetnlp/mT5_multilingual_XLSum` | ❌ se descarga en el primer uso |
@@ -145,7 +164,7 @@ Para reentrenar o actualizar los modelos (ejecuta los scripts desde `backend/`):
 ```powershell
 python scripts/entrenar_billetes.py --dataset-dir "RUTA\Peruvian Banknotes"   # módulo 03
 python scripts/entrenar_clusters.py                                          # módulo 04
-python scripts/preparar_datos_oece.py                                        # módulo 02: datos completos
+python scripts/preparar_series_turismo.py ../datos/foro_tripadvisor_completo.xlsx  # módulo 02
 ```
 
 El módulo 01 se reentrena desde la interfaz con el botón **Reentrenar**.
@@ -204,7 +223,7 @@ Hugging Face Transformers · pandas · NLTK
 | Módulo | Responsable (usuario de GitHub) |
 |--------|--------------------------------|
 | 01 · Tasación Lima, base del laboratorio | frouillon |
-| 02 · Portafolio de concursos OECE | Sergio-Osorio09 |
+| 02 · Demanda turística (series temporales) | Sergio-Osorio09 |
 | 03 · Clasificación de billetes | Alexander Villanueva |
 | 04 · Clústeres de distritos | jose-lv |
 | 05 · Resumen abstractivo | MaxSAVega |

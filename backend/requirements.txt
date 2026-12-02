@@ -14,6 +14,5 @@ torch==2.8.0
 sentencepiece==0.2.1
 nltk==3.9.2
 rouge-score==0.1.2
-# Módulo 02 (portafolio OECE): lectura de parquet y API en vivo del OECE
-pyarrow==26.0.1
-requests==2.34.2
+# Módulo 02: lectura del Excel del foro para preparar las series
+openpyxl==3.1.5

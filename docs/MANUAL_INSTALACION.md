@@ -69,7 +69,7 @@ Para generar la versión de producción: `npm run build` (queda en `frontend/dis
 | Módulo | Artefactos incluidos en el repositorio | Descargas en el primer uso |
 |--------|----------------------------------------|----------------------------|
 | 01 | `backend/artifacts/lima_housing/model.joblib` | — |
-| 02 | `backend/data/tender_portfolio/muestra_respaldo.parquet` (12 825 procesos OECE) | — |
+| 02 | `backend/data/tourism_forecast/series.json` (series del foro TripAdvisor) | — |
 | 03 | `backend/artifacts/image_classification/*.keras` | — |
 | 04 | `backend/data/district_clusters/*` (dataset, parámetros, GeoJSON) | — |
 | 05 | — | modelo `csebuetnlp/mT5_multilingual_XLSum` (~2.3 GB) y `punkt` de NLTK |
@@ -85,7 +85,7 @@ python -c "from transformers import AutoModelForSeq2SeqLM, AutoTokenizer; n='cse
 
 | Script | Para qué sirve |
 |--------|----------------|
-| `python scripts/preparar_datos_oece.py` | Descarga el corte anual completo del OECE (~140 MB) para el módulo 02 |
+| `python scripts/preparar_series_turismo.py ../datos/foro_tripadvisor_completo.xlsx` | Reconstruye las series del módulo 02 desde el Excel del foro |
 | `python scripts/entrenar_billetes.py --dataset-dir RUTA` | Reentrena el modelo del módulo 03 con el dataset [Peruvian Banknotes](https://data.mendeley.com/datasets/22jmt8xhpn/1) |
 | `python scripts/export_image_metrics.py --dataset-dir RUTA` | Recalcula las métricas de prueba del módulo 03 |
 | `python scripts/entrenar_clusters.py` | Reentrena el KMeans del módulo 04 y lo compara con el publicado |
